@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Home } from "lucide-react";
 import { AppLogo } from "./components/AppLogo.tsx";
 import { CategoryFilter } from "./components/CategoryFilter.tsx";
 import { IndexModal } from "./components/IndexModal.tsx";
@@ -45,6 +46,7 @@ export default function App() {
   const [isReadingSettingsOpen, setIsReadingSettingsOpen] =
     useState<boolean>(false);
   const [isIndexOpen, setIsIndexOpen] = useState<boolean>(false);
+  const [showFloatingHome, setShowFloatingHome] = useState<boolean>(false);
   const highlightTimerRef = useRef<number | null>(null);
   const scrollTimerRef = useRef<number | null>(null);
 
@@ -130,10 +132,34 @@ export default function App() {
 
   const handleGoHome = useCallback(() => {
     stopAllAudio();
+    stopVoiceInput();
+    setShowSplash(false);
+    setIsIndexOpen(false);
+    setIsMethodologyOpen(false);
+    setIsReadingSettingsOpen(false);
     setActiveCategory("الكل");
     setQuery("");
-    setOpenIssueId(issues[0]?.id ?? null);
-  }, [stopAllAudio, issues]);
+    setHighlightedIssueId(null);
+    setOpenIssueId(null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [stopAllAudio, stopVoiceInput]);
+
+  useEffect(() => {
+    if (showSplash) {
+      setShowFloatingHome(false);
+      return;
+    }
+
+    const handleScroll = () => {
+      setShowFloatingHome(window.scrollY > 360);
+    };
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [showSplash]);
 
   useEffect(() => {
     return () => {
@@ -360,10 +386,14 @@ export default function App() {
                   {hasActiveFilterOrQuery && (
                     <button
                       type="button"
-                      onClick={handleResetFilters}
-                      className="min-h-[36px] cursor-pointer rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1 text-xs font-semibold text-[var(--accent-primary)] transition-colors hover:border-[var(--accent-primary)] whitespace-nowrap"
+                      onClick={handleGoHome}
+                      className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--accent-gold)]/60 bg-[var(--accent-gold-bg)] px-3 py-1.5 text-xs font-bold text-[var(--accent-gold-text)] transition-colors hover:border-[var(--accent-gold)] whitespace-nowrap"
                     >
-                      مسح البحث والرجوع لكل المسائل
+                      <Home
+                        className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]"
+                        aria-hidden="true"
+                      />
+                      <span>العودة للرئيسية</span>
                     </button>
                   )}
                   <p className="text-xs font-medium text-[var(--text-muted)] tabular-nums whitespace-nowrap">
@@ -392,62 +422,121 @@ export default function App() {
                 onPlayOpinionAudio={playOpinionAudio}
                 onStopAudio={stopAllAudio}
                 onClearSearch={handleResetFilters}
+                onGoHome={handleGoHome}
+                onOpenIndex={() => setIsIndexOpen(true)}
                 onRetryLoad={reload}
                 fallbackSuggestions={issues}
               />
             </section>
           </main>
 
-          {/* Quiet Editorial Footer */}
-          <footer className="safe-bottom border-t border-[var(--border-strong)] bg-[var(--bg-footer)]">
-            <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-center text-xs text-[var(--text-muted)] sm:flex-row sm:px-6 sm:text-start">
-              <p>
-                ارح عقلك واستفتي قلبك — موسوعة مختصرة لآراء المذاهب الأربعة ·
-                اختلاف الفقهاء سعة ورحمة.
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-4">
-                <button
-                  type="button"
-                  onClick={() => setIsIndexOpen(true)}
-                  className="cursor-pointer py-1 font-semibold text-[var(--accent-gold-text)] transition-colors hover:text-[var(--accent-gold)]"
-                >
-                  الفهرس
-                </button>
-                <span aria-hidden="true">·</span>
-                <button
-                  type="button"
-                  onClick={() => setIsReadingSettingsOpen(true)}
-                  className="cursor-pointer py-1 transition-colors hover:text-[var(--accent-primary)]"
-                >
-                  أوضاع القراءة
-                </button>
-                <span aria-hidden="true">·</span>
-                <button
-                  type="button"
-                  onClick={() => setIsMethodologyOpen(true)}
-                  className="cursor-pointer py-1 transition-colors hover:text-[var(--accent-primary)]"
-                >
-                  المنهج والتنبيه
-                </button>
-                <span aria-hidden="true">·</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    stopAllAudio();
-                    setShowSplash(true);
-                  }}
-                  className="cursor-pointer py-1 transition-colors hover:text-[var(--accent-primary)]"
-                >
-                  الشاشة الافتتاحية
-                </button>
+          {/* Quiet Editorial Footer with bottom clearance for fixed signature bar */}
+          <footer className="border-t border-[var(--border-strong)] bg-[var(--bg-footer)] pb-20 sm:pb-20">
+            <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+              <div className="flex flex-col items-center justify-between gap-3 text-center text-xs text-[var(--text-muted)] sm:flex-row sm:text-start">
+                <p>
+                  ارح عقلك واستفتي قلبك — موسوعة مختصرة لآراء المذاهب الأربعة ·
+                  اختلاف الفقهاء سعة ورحمة.
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-4">
+                  <button
+                    type="button"
+                    onClick={handleGoHome}
+                    className="cursor-pointer py-1 font-semibold text-[var(--accent-gold-text)] transition-colors hover:text-[var(--accent-gold)]"
+                  >
+                    الرئيسية
+                  </button>
+                  <span aria-hidden="true">·</span>
+                  <button
+                    type="button"
+                    onClick={() => setIsIndexOpen(true)}
+                    className="cursor-pointer py-1 font-semibold text-[var(--accent-gold-text)] transition-colors hover:text-[var(--accent-gold)]"
+                  >
+                    الفهرس
+                  </button>
+                  <span aria-hidden="true">·</span>
+                  <button
+                    type="button"
+                    onClick={() => setIsReadingSettingsOpen(true)}
+                    className="cursor-pointer py-1 transition-colors hover:text-[var(--accent-primary)]"
+                  >
+                    أوضاع القراءة
+                  </button>
+                  <span aria-hidden="true">·</span>
+                  <button
+                    type="button"
+                    onClick={() => setIsMethodologyOpen(true)}
+                    className="cursor-pointer py-1 transition-colors hover:text-[var(--accent-primary)]"
+                  >
+                    المنهج والتنبيه
+                  </button>
+                  <span aria-hidden="true">·</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      stopAllAudio();
+                      setShowSplash(true);
+                    }}
+                    className="cursor-pointer py-1 transition-colors hover:text-[var(--accent-primary)]"
+                  >
+                    الشاشة الافتتاحية
+                  </button>
+                </div>
               </div>
             </div>
           </footer>
+
+          {/* Floating Return-to-Home Button positioned cleanly above the fixed signature bar */}
+          {showFloatingHome &&
+            !isIndexOpen &&
+            !isMethodologyOpen &&
+            !isReadingSettingsOpen && (
+              <button
+                type="button"
+                onClick={handleGoHome}
+                aria-label="العودة للرئيسية"
+                style={{
+                  bottom: "calc(3.4rem + env(safe-area-inset-bottom, 0px))",
+                }}
+                className="fixed end-4 z-20 inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border border-[var(--accent-gold)]/70 bg-[var(--bg-header)]/95 px-3.5 py-2 text-xs font-bold text-[var(--accent-gold-text)] shadow-[0_6px_22px_rgba(0,0,0,0.45)] backdrop-blur-sm transition-colors hover:border-[var(--accent-gold)] hover:bg-[var(--bg-surface-alt)] sm:end-6 sm:text-sm"
+              >
+                <Home
+                  className="h-4 w-4 shrink-0 text-[var(--accent-gold)]"
+                  aria-hidden="true"
+                />
+                <span>العودة للرئيسية</span>
+              </button>
+            )}
+
+          {/* Always-Visible Calm Golden Signature Bar at bottom of Viewport (iOS safe-area aware) */}
+          <div
+            role="contentinfo"
+            aria-label="إهداء وتوقيع التطبيق"
+            className="safe-bottom fixed inset-x-0 bottom-0 z-20 border-t border-[var(--accent-gold)]/35 bg-[#081B2E]/92 backdrop-blur-md"
+          >
+            <div className="mx-auto max-w-6xl px-3 py-2 text-center sm:px-6 sm:py-2.5">
+              <p className="font-amiri text-[12px] font-bold leading-snug tracking-wide text-[#E5C158] sm:text-[13px]">
+                <span className="text-[#D4AF37]" aria-hidden="true">
+                  ❖{" "}
+                </span>
+                فكرة وإعداد: د/ محمد حسن
+                <span className="mx-1.5 text-[#D4AF37]" aria-hidden="true">
+                  •
+                </span>
+                صدقة جارية بإذن الله
+                <span className="text-[#D4AF37]" aria-hidden="true">
+                  {" "}
+                  ❖
+                </span>
+              </p>
+            </div>
+          </div>
 
           <MethodologyModal
             isOpen={isMethodologyOpen}
             sourceLabel={sourceLabel}
             issues={issues}
+            onGoHome={handleGoHome}
             onClose={() => setIsMethodologyOpen(false)}
             onRevisitSplash={() => {
               stopAllAudio();
@@ -462,6 +551,7 @@ export default function App() {
             openIssueId={openIssueId}
             isFavorite={isFavorite}
             onSelectIssue={handleSelectFromIndex}
+            onGoHome={handleGoHome}
             onClose={() => setIsIndexOpen(false)}
           />
         </div>
@@ -477,6 +567,7 @@ export default function App() {
         onIncreaseFont={increaseFont}
         onDecreaseFont={decreaseFont}
         onReset={resetPreferences}
+        onGoHome={handleGoHome}
         onClose={() => setIsReadingSettingsOpen(false)}
       />
 

@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   Feather,
   HeartHandshake,
+  Home,
   Landmark,
   ListOrdered,
   Scale,
@@ -28,6 +29,7 @@ interface IndexModalProps {
   openIssueId: string | null;
   isFavorite: (issueId: string) => boolean;
   onSelectIssue: (issueId: string) => void;
+  onGoHome: () => void;
   onClose: () => void;
 }
 
@@ -76,6 +78,7 @@ export function IndexModal({
   openIssueId,
   isFavorite,
   onSelectIssue,
+  onGoHome,
   onClose,
 }: IndexModalProps) {
   const [filterQuery, setFilterQuery] = useState<string>("");
@@ -347,6 +350,25 @@ export function IndexModal({
               ))}
             </div>
           )}
+        </div>
+
+        {/* Sticky Bottom Bar with Return to Home Button */}
+        <div className="shrink-0 flex items-center justify-between gap-3 border-t border-[var(--border-subtle)] bg-[var(--bg-header)] px-4 py-3 sm:px-6">
+          <button
+            type="button"
+            onClick={onGoHome}
+            className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-sm font-bold text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)]"
+          >
+            <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>العودة للرئيسية</span>
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex min-h-[42px] cursor-pointer items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold-text)]"
+          >
+            إغلاق الفهرس
+          </button>
         </div>
       </div>
     </div>

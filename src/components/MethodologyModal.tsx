@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, FileAudio, X } from "lucide-react";
+import { Check, FileAudio, Home, X } from "lucide-react";
 import type { FiqhIssue } from "../types/fiqh.ts";
 import {
   copyTextToClipboard,
@@ -14,6 +14,7 @@ interface MethodologyModalProps {
   isOpen: boolean;
   sourceLabel: string;
   issues: FiqhIssue[];
+  onGoHome: () => void;
   onClose: () => void;
   onRevisitSplash: () => void;
 }
@@ -22,6 +23,7 @@ export function MethodologyModal({
   isOpen,
   sourceLabel,
   issues,
+  onGoHome,
   onClose,
   onRevisitSplash,
 }: MethodologyModalProps) {
@@ -105,6 +107,35 @@ export function MethodologyModal({
             لتقريب الفهم وتخفيف حدة الخلاف.
           </p>
 
+          {/* Dedicated Dedication Section */}
+          <section
+            aria-labelledby="dedication-heading"
+            className="rounded-xl border border-[var(--accent-gold)]/35 bg-[var(--accent-gold-bg)] px-4 py-4 text-center"
+          >
+            <div className="mb-2 flex items-center justify-center gap-2.5">
+              <span
+                aria-hidden="true"
+                className="h-px w-10 bg-gradient-to-l from-[var(--accent-gold)]/55 to-transparent"
+              />
+              <h3
+                id="dedication-heading"
+                className="text-xs font-bold text-[var(--accent-gold-text)]"
+              >
+                ❖ الإهداء ❖
+              </h3>
+              <span
+                aria-hidden="true"
+                className="h-px w-10 bg-gradient-to-r from-[var(--accent-gold)]/55 to-transparent"
+              />
+            </div>
+            <p className="font-amiri text-base font-bold text-[var(--accent-gold-text)]">
+              فكرة وإعداد: د/ محمد حسن
+            </p>
+            <p className="mt-1 text-xs font-medium text-[var(--accent-gold)]/90">
+              صدقة جارية بإذن الله
+            </p>
+          </section>
+
           {/* Audio Script Export Utility for Future MP3 Batch Generation */}
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-soft)] p-4">
             <p className="text-xs font-bold text-[var(--accent-primary)]">
@@ -159,17 +190,27 @@ export function MethodologyModal({
               onClose();
               onRevisitSplash();
             }}
-            className="min-h-[44px] cursor-pointer text-sm font-medium text-[var(--accent-primary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent-primary)]"
+            className="min-h-[44px] cursor-pointer text-xs font-medium text-[var(--accent-primary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent-primary)] sm:text-sm"
           >
-            العودة إلى الشاشة الافتتاحية
+            الشاشة الافتتاحية
           </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl bg-[var(--accent-primary)] px-6 py-2 text-sm font-semibold text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)]"
-          >
-            فهمت
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={onGoHome}
+              className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-sm font-bold text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)]"
+            >
+              <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>العودة للرئيسية</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-soft)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold-text)]"
+            >
+              إغلاق
+            </button>
+          </div>
         </div>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { BookOpen, ListOrdered, Moon, Sun } from "lucide-react";
+import { BookOpen, Home, ListOrdered, Moon, Sun } from "lucide-react";
 import type { ActiveFilter } from "../hooks/useArabicSearch.ts";
 import type { ReadingTheme } from "../hooks/useReadingPreferences.ts";
 import { AppLogo } from "./AppLogo.tsx";
@@ -32,14 +32,15 @@ export function TopHeader({
 }: TopHeaderProps) {
   return (
     <header className="safe-top sticky top-0 z-30 border-b border-[var(--border-strong)] bg-[var(--bg-header)] shadow-[0_2px_10px_rgba(0,0,0,0.28)]">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-5 sm:px-6 sm:py-3">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-1.5 px-2.5 py-2.5 sm:gap-5 sm:px-6 sm:py-3">
         {/* Zone 1: Official Green-Book / Gold-Rays / Pink-Heart Emblem + Gold Title */}
         <button
           type="button"
           onClick={onGoHome}
-          className="inline-flex cursor-pointer items-center gap-2 font-serif text-[14px] font-bold text-[var(--accent-primary)] transition-colors hover:text-[var(--accent-gold-text)] whitespace-nowrap shrink-0 sm:gap-2.5 sm:text-xl"
+          aria-label="العودة إلى الصفحة الرئيسية"
+          className="inline-flex min-w-0 cursor-pointer items-center gap-1.5 font-serif text-[13px] font-bold text-[var(--accent-primary)] transition-colors hover:text-[var(--accent-gold-text)] whitespace-nowrap shrink-0 sm:gap-2.5 sm:text-xl"
         >
-          <AppLogo className="h-8 w-8 shrink-0 sm:h-10 sm:w-10" />
+          <AppLogo className="h-7 w-7 shrink-0 sm:h-10 sm:w-10" />
           <span>ارح عقلك واستفتي قلبك</span>
         </button>
 
@@ -67,14 +68,28 @@ export function TopHeader({
           })}
         </nav>
 
-        {/* Zone 3: Golden Index Button + Reading Settings + Methodology */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        {/* Zone 3: Return Home + Golden Index + Reading Settings + Methodology */}
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onGoHome}
+            aria-label="العودة للرئيسية"
+            title="العودة للرئيسية"
+            className="inline-flex min-h-[38px] min-w-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-1.5 text-xs font-bold text-[var(--accent-gold-text)] transition-colors hover:border-[var(--accent-gold)] hover:bg-[var(--bg-surface-alt)] whitespace-nowrap shrink-0 sm:min-h-[40px] sm:px-3"
+          >
+            <Home
+              className="h-4 w-4 shrink-0 text-[var(--accent-gold)]"
+              aria-hidden="true"
+            />
+            <span className="hidden sm:inline">الرئيسية</span>
+          </button>
+
           <button
             type="button"
             onClick={onOpenIndex}
             aria-label="فتح فهرس جميع المسائل الفقهية"
             title="فهرس جميع المسائل"
-            className="inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--accent-gold)]/55 bg-[var(--accent-gold-bg)] px-2.5 py-2 text-xs font-bold text-[var(--accent-gold-text)] transition-colors hover:border-[var(--accent-gold)] hover:opacity-90 whitespace-nowrap shrink-0 sm:px-3.5"
+            className="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1 rounded-lg border border-[var(--accent-gold)]/55 bg-[var(--accent-gold-bg)] px-2 py-1.5 text-xs font-bold text-[var(--accent-gold-text)] transition-colors hover:border-[var(--accent-gold)] hover:opacity-90 whitespace-nowrap shrink-0 sm:min-h-[40px] sm:gap-1.5 sm:px-3.5"
           >
             <ListOrdered
               className="h-4 w-4 shrink-0 text-[var(--accent-gold)]"
@@ -88,7 +103,7 @@ export function TopHeader({
             onClick={onOpenReadingSettings}
             aria-label="أوضاع القراءة المريحة للعين وإعدادات الخط"
             title="أوضاع القراءة المريحة للعين"
-            className="inline-flex min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 text-xs font-semibold text-[var(--accent-primary)] transition-colors hover:border-[var(--accent-primary)] hover:bg-[var(--bg-surface-alt)] whitespace-nowrap shrink-0 sm:px-3.5"
+            className="inline-flex min-h-[38px] min-w-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1.5 text-xs font-semibold text-[var(--accent-primary)] transition-colors hover:border-[var(--accent-primary)] hover:bg-[var(--bg-surface-alt)] whitespace-nowrap shrink-0 sm:min-h-[40px] sm:px-3.5"
           >
             {readingTheme === "night" ? (
               <Moon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -103,7 +118,7 @@ export function TopHeader({
           <button
             type="button"
             onClick={onOpenMethodology}
-            className="min-h-[40px] cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 text-xs font-semibold text-[var(--accent-primary)] transition-colors hover:border-[var(--accent-primary)] hover:bg-[var(--bg-surface-alt)] whitespace-nowrap shrink-0 sm:px-4"
+            className="min-h-[38px] cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1.5 text-xs font-semibold text-[var(--accent-primary)] transition-colors hover:border-[var(--accent-primary)] hover:bg-[var(--bg-surface-alt)] whitespace-nowrap shrink-0 sm:min-h-[40px] sm:px-4"
           >
             <span className="sm:hidden">المنهج</span>
             <span className="hidden sm:inline">المنهج والتنبيه</span>

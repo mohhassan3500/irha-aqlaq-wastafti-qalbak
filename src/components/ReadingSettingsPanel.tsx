@@ -1,4 +1,4 @@
-import { BookOpen, Moon, RotateCcw, Sun, X } from "lucide-react";
+import { BookOpen, Home, Moon, RotateCcw, Sun, X } from "lucide-react";
 import type {
   LineSpacing,
   ReadingPreferences,
@@ -16,6 +16,7 @@ interface ReadingSettingsPanelProps {
   onIncreaseFont: () => void;
   onDecreaseFont: () => void;
   onReset: () => void;
+  onGoHome?: () => void;
   onClose: () => void;
 }
 
@@ -67,6 +68,7 @@ export function ReadingSettingsPanel({
   onIncreaseFont,
   onDecreaseFont,
   onReset,
+  onGoHome,
   onClose,
 }: ReadingSettingsPanelProps) {
   if (!isOpen) return null;
@@ -239,22 +241,34 @@ export function ReadingSettingsPanel({
         </div>
 
         {/* Footer actions */}
-        <div className="mt-5 flex items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3.5">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border-subtle)] pt-3.5">
           <button
             type="button"
             onClick={onReset}
             className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>إعادة للوضع الافتراضي</span>
+            <span>الوضع الافتراضي</span>
           </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex min-h-[42px] cursor-pointer items-center justify-center rounded-xl bg-[var(--accent-primary)] px-6 py-2 text-sm font-semibold text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)]"
-          >
-            تم
-          </button>
+          <div className="flex items-center gap-2">
+            {onGoHome && (
+              <button
+                type="button"
+                onClick={onGoHome}
+                className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[var(--accent-gold)]/55 bg-[var(--accent-gold-bg)] px-3.5 py-2 text-xs font-bold text-[var(--accent-gold-text)] transition-colors hover:border-[var(--accent-gold)]"
+              >
+                <Home className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>العودة للرئيسية</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex min-h-[42px] cursor-pointer items-center justify-center rounded-xl bg-[var(--accent-primary)] px-5 py-2 text-sm font-semibold text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)]"
+            >
+              تم
+            </button>
+          </div>
         </div>
       </div>
     </div>

@@ -9,7 +9,9 @@ import {
   Feather,
   FileAudio,
   HeartHandshake,
+  Home,
   Landmark,
+  ListOrdered,
   Scale,
   Star,
 } from "lucide-react";
@@ -57,6 +59,8 @@ interface IssueListProps {
   ) => void;
   onStopAudio: () => void;
   onClearSearch: () => void;
+  onGoHome: () => void;
+  onOpenIndex?: () => void;
   onRetryLoad: () => void;
   fallbackSuggestions: FiqhIssue[];
 }
@@ -250,6 +254,8 @@ export function IssueList({
   onPlayOpinionAudio,
   onStopAudio,
   onClearSearch,
+  onGoHome,
+  onOpenIndex,
   onRetryLoad,
   fallbackSuggestions,
 }: IssueListProps) {
@@ -384,10 +390,11 @@ export function IssueList({
         <div className="mt-5 flex justify-center">
           <button
             type="button"
-            onClick={onClearSearch}
-            className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-soft)] px-5 py-2.5 text-sm font-medium text-[var(--accent-primary)] transition-colors hover:border-[var(--accent-primary)]"
+            onClick={onGoHome}
+            className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-bold text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)]"
           >
-            {isFavoritesEmpty ? "تصفّح جميع المسائل" : "عرض جميع المسائل"}
+            <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>العودة للرئيسية</span>
           </button>
         </div>
 
@@ -795,6 +802,39 @@ export function IssueList({
                       />
                     );
                   })}
+                </div>
+
+                {/* Bottom In-Page Navigation Bar: Return to Home, Open Index, Close Issue */}
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border-divider)] pt-4">
+                  <button
+                    type="button"
+                    onClick={onGoHome}
+                    className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-sm font-bold text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)]"
+                  >
+                    <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>العودة للرئيسية</span>
+                  </button>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {onOpenIndex && (
+                      <button
+                        type="button"
+                        onClick={onOpenIndex}
+                        className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+                      >
+                        <ListOrdered className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>الفهرس</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => onToggleIssue(issue.id)}
+                      className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-muted)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]"
+                    >
+                      <span>إغلاق المسألة</span>
+                      <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
               </div>
             )}

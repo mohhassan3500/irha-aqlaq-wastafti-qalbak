@@ -217,7 +217,7 @@ export function SplashScreen({
   }, [stopRecitation, onEnter]);
 
   return (
-    <main className="safe-top safe-bottom relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-x-hidden bg-[var(--bg-header)] px-5 py-8 text-[var(--text-primary)] sm:px-6 sm:py-12">
+    <main className="safe-top safe-bottom relative flex min-h-[100dvh] w-full flex-col items-center justify-between overflow-x-hidden bg-[var(--bg-header)] px-5 py-6 text-[var(--text-primary)] sm:px-6 sm:py-10">
       {/* Single declarative <audio> element via useRef (no loop, no duplicate Audio instances) */}
       <audio
         ref={audioRef}
@@ -288,17 +288,17 @@ export function SplashScreen({
       </div>
 
       {/* Stable editorial centerpiece */}
-      <div className="relative z-10 w-full max-w-2xl text-center">
+      <div className="relative z-10 my-auto w-full max-w-2xl pt-8 text-center sm:pt-4">
         {/* Official Green Multi-Page Book + Golden Rays + Pink Heart Emblem */}
-        <div className="mb-5 flex items-center justify-center sm:mb-7">
+        <div className="mb-4 flex items-center justify-center sm:mb-6">
           <AppLogo
-            className="h-20 w-20 drop-shadow-[0_6px_18px_rgba(212,175,55,0.22)] sm:h-24 sm:w-24"
+            className="h-16 w-16 drop-shadow-[0_6px_18px_rgba(212,175,55,0.22)] sm:h-24 sm:w-24"
             decorative={false}
           />
         </div>
 
         {/* Hairline ornament above verse */}
-        <div className="mx-auto mb-5 flex max-w-xs items-center gap-4 sm:mb-7">
+        <div className="mx-auto mb-4 flex max-w-xs items-center gap-4 sm:mb-6">
           <span className="h-px flex-1 bg-[var(--border-subtle)]" />
           <span className="text-xs font-medium text-[var(--accent-gold)]">
             بسم الله الرحمن الرحيم
@@ -307,11 +307,11 @@ export function SplashScreen({
         </div>
 
         {/* Quranic Verse in authentic Amiri calligraphy */}
-        <blockquote className="mb-4">
-          <p className="font-quran text-[1.75rem] font-bold text-[var(--text-primary)] sm:text-4xl md:text-[2.75rem]">
+        <blockquote className="mb-3.5">
+          <p className="font-quran text-[1.6rem] font-bold text-[var(--text-primary)] sm:text-4xl md:text-[2.75rem]">
             ﴿وَاسْأَلُوا أَهْلَ الذِّكْرِ إِن كُنتُمْ لَا تَعْلَمُونَ﴾
           </p>
-          <footer className="mt-3 text-sm text-[var(--text-muted)]">
+          <footer className="mt-2.5 text-xs text-[var(--text-muted)] sm:text-sm">
             <span>سورة النحل</span>
             <span className="mx-2 text-[var(--accent-gold)]" aria-hidden="true">
               ·
@@ -325,12 +325,12 @@ export function SplashScreen({
         </blockquote>
 
         {/* Prominent, single-click iOS-safe Play/Pause toggle for the verse */}
-        <div className="mt-5 flex flex-col items-center justify-center">
+        <div className="mt-4 flex flex-col items-center justify-center">
           <button
             type="button"
             onClick={handleToggleAudio}
             aria-pressed={isPlaying}
-            className={`inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2.5 rounded-xl border px-6 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
+            className={`inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2.5 rounded-xl border px-6 py-2 text-sm font-semibold transition-colors whitespace-nowrap ${
               isPlaying
                 ? "border-[var(--accent-danger)] bg-[var(--accent-danger)] text-white hover:bg-[var(--accent-danger-hover)]"
                 : "border-[var(--accent-primary)] bg-[var(--bg-surface)] text-[var(--accent-primary)] hover:bg-[var(--bg-surface-alt)]"
@@ -349,44 +349,64 @@ export function SplashScreen({
             )}
           </button>
 
-          <p
-            role={audioError ? "alert" : undefined}
-            className="mt-2 min-h-[20px] text-xs text-[var(--accent-danger)]"
-          >
-            {audioError || ""}
-          </p>
+          {audioError && (
+            <p role="alert" className="mt-2 text-xs text-[var(--accent-danger)]">
+              {audioError}
+            </p>
+          )}
         </div>
 
         {/* Hairline divider */}
-        <div className="mx-auto my-5 h-px w-28 bg-[var(--border-subtle)] sm:my-7" />
+        <div className="mx-auto my-4 h-px w-28 bg-[var(--border-subtle)] sm:my-6" />
 
         {/* App Identity & Serene Purpose */}
         <h1 className="editorial-headline text-2xl font-bold text-[var(--accent-primary)] sm:text-3xl">
           ارح عقلك واستفتي قلبك
         </h1>
 
-        <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
+        <p className="mx-auto mt-2.5 max-w-xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
           موسوعة ميسّرة تعرض آراء المذاهب الأربعة المعتبرة — الحنفي والمالكي
           والشافعي والحنبلي — في المسائل الخلافية مع الدليل الأساسي، لتوضيح أن
           اختلاف الفقهاء سعة ورحمة.
         </p>
 
         {/* Primary Enter CTA */}
-        <div className="mt-7 flex justify-center sm:mt-8">
+        <div className="mt-5 flex justify-center sm:mt-7">
           <button
             type="button"
             onClick={handleEnter}
-            className="inline-flex min-h-[50px] w-full max-w-xs cursor-pointer items-center justify-center gap-3 rounded-xl bg-[var(--accent-primary)] px-10 py-3 text-base font-semibold text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] whitespace-nowrap sm:w-auto"
+            className="inline-flex min-h-[48px] w-full max-w-xs cursor-pointer items-center justify-center gap-3 rounded-xl bg-[var(--accent-primary)] px-10 py-2.5 text-base font-semibold text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] whitespace-nowrap sm:w-auto"
           >
             <span>ابدأ</span>
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        <p className="mt-6 text-xs text-[var(--text-muted)]">
+        <p className="mt-4 text-xs text-[var(--text-muted)]">
           الحنفي · المالكي · الشافعي · الحنبلي
         </p>
       </div>
+
+      {/* Immediate Golden Dedication Signature at bottom of Splash Screen */}
+      <footer
+        aria-label="الإهداء"
+        className="relative z-10 mt-5 w-full max-w-xl border-t border-[var(--accent-gold)]/25 pt-3.5 text-center"
+      >
+        <p className="font-amiri text-[13px] font-bold leading-relaxed tracking-wide text-[var(--accent-gold-text)] sm:text-sm">
+          <span className="text-[var(--accent-gold)]" aria-hidden="true">
+            ❖{" "}
+          </span>
+          فكرة وإعداد: د/ محمد حسن
+          <span className="mx-1.5 text-[var(--accent-gold)]" aria-hidden="true">
+            •
+          </span>
+          صدقة جارية بإذن الله
+          <span className="text-[var(--accent-gold)]" aria-hidden="true">
+            {" "}
+            ❖
+          </span>
+        </p>
+      </footer>
     </main>
   );
 }
