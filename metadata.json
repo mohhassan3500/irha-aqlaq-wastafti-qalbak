@@ -1,0 +1,6 @@
+{
+  "name": "ارح عقلك واستفتي قلبك",
+  "description": "تطبيق فقهي إسلامي يعرض آراء المذاهب الأربعة (الحنفي، المالكي، الشافعي، الحنبلي) في المسائل الخلافية بأسلوب مبسط مع الدليل الأساسي والبحث الصوتي والاستماع باللهجة المصرية.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

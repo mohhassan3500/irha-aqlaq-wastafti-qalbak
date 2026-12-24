@@ -1,0 +1,253 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Amiri", "Traditional Arabic", Georgia, serif;
+  --font-sans: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+
+  --color-paper: #FBF8F3;
+  --color-parchment: #F4EFE6;
+  --color-stone-hairline: #E4DCCE;
+  --color-ink: #1E1B18;
+  --color-ink-muted: #5C544B;
+  --color-emerald-scholar: #1B4D3E;
+  --color-emerald-scholar-hover: #143B2F;
+  --color-brass: #9C7434;
+}
+
+/* Permanent Royal Deep Navy Blue & Gold App Shell Identity */
+:root {
+  --reading-font-scale: 1;
+  --reading-line-height: 1.75;
+
+  --bg-app: #081B2E;
+  --bg-header: #0A1F33;
+  --bg-surface: #0D253D;
+  --bg-surface-alt: #133150;
+  --bg-surface-soft: #0A1E33;
+  --bg-surface-spread: #091B2E;
+  --bg-tab-track: #071626;
+  --bg-input: #0F2B47;
+  --bg-banner: #0C233A;
+  --bg-footer: #061524;
+  --bg-overlay: rgba(3, 10, 18, 0.78);
+
+  --border-subtle: rgba(212, 175, 55, 0.24);
+  --border-strong: rgba(212, 175, 55, 0.44);
+  --border-divider: rgba(212, 175, 55, 0.16);
+
+  --text-primary: #F6F0E2;
+  --text-body: #E7DFCC;
+  --text-muted: #B6C5D6;
+
+  --accent-primary: #E5C158;
+  --accent-primary-hover: #D4AF37;
+  --accent-primary-fg: #081B2E;
+  --accent-primary-soft: rgba(212, 175, 55, 0.15);
+
+  --accent-gold: #D4AF37;
+  --accent-gold-bg: rgba(212, 175, 55, 0.15);
+  --accent-gold-text: #F0D274;
+
+  --accent-danger: #E07A5F;
+  --accent-danger-hover: #C9664B;
+  --accent-danger-bg: rgba(224, 122, 95, 0.16);
+  --accent-danger-border: rgba(224, 122, 95, 0.4);
+
+  --highlight-bg: rgba(212, 175, 55, 0.34);
+  --ornament-opacity: 0.26;
+  --cover-ornament-opacity: 0.42;
+}
+
+/* Scoped Reading Modes for Issue Cards & Fatwa Pages (Shell stays Royal Navy & Gold) */
+.reading-scope[data-reading-theme="night"] {
+  --bg-surface: #0D253D;
+  --bg-surface-alt: #133150;
+  --bg-surface-soft: #0A1E33;
+  --bg-surface-spread: #091A2C;
+  --bg-tab-track: #071626;
+
+  --border-subtle: rgba(212, 175, 55, 0.24);
+  --border-strong: rgba(212, 175, 55, 0.42);
+  --border-divider: rgba(212, 175, 55, 0.18);
+
+  --text-primary: #F6F0E2;
+  --text-body: #E7DFCC;
+  --text-muted: #B2C3D6;
+
+  --accent-primary: #E5C158;
+  --accent-primary-hover: #D4AF37;
+  --accent-primary-fg: #081B2E;
+  --accent-primary-soft: rgba(212, 175, 55, 0.16);
+
+  --accent-gold: #D4AF37;
+  --accent-gold-bg: rgba(212, 175, 55, 0.16);
+  --accent-gold-text: #F0D274;
+
+  --highlight-bg: rgba(212, 175, 55, 0.34);
+  --ornament-opacity: 0.24;
+}
+
+.reading-scope[data-reading-theme="sepia"] {
+  --bg-surface: #F7F0DE;
+  --bg-surface-alt: #EAE0C5;
+  --bg-surface-soft: #F1E8D0;
+  --bg-surface-spread: #EEE4CA;
+  --bg-tab-track: #E5D9B9;
+
+  --border-subtle: #D5C59F;
+  --border-strong: #C5B286;
+  --border-divider: #DDD0AF;
+
+  --text-primary: #2F2418;
+  --text-body: #3E3020;
+  --text-muted: #68553E;
+
+  --accent-primary: #1F5443;
+  --accent-primary-hover: #174033;
+  --accent-primary-fg: #FAF4E4;
+  --accent-primary-soft: #DFEAE0;
+
+  --accent-gold: #8D6222;
+  --accent-gold-bg: #F2E5C3;
+  --accent-gold-text: #744E17;
+
+  --accent-danger: #9A3412;
+  --accent-danger-hover: #7C2D12;
+  --accent-danger-bg: rgba(154, 52, 18, 0.1);
+  --accent-danger-border: rgba(154, 52, 18, 0.28);
+
+  --highlight-bg: rgba(214, 173, 88, 0.45);
+  --ornament-opacity: 0.28;
+}
+
+.reading-scope[data-reading-theme="light"] {
+  --bg-surface: #FDFBF7;
+  --bg-surface-alt: #F4EFE6;
+  --bg-surface-soft: #F8F4EB;
+  --bg-surface-spread: #F5EFE3;
+  --bg-tab-track: #EFE9DC;
+
+  --border-subtle: #E4DCCE;
+  --border-strong: #D8CCB4;
+  --border-divider: #EAE2D2;
+
+  --text-primary: #1E1B18;
+  --text-body: #2F2A24;
+  --text-muted: #5C544B;
+
+  --accent-primary: #1B4D3E;
+  --accent-primary-hover: #143B2F;
+  --accent-primary-fg: #FBF8F3;
+  --accent-primary-soft: #E8F1ED;
+
+  --accent-gold: #9C7434;
+  --accent-gold-bg: #FDF6E7;
+  --accent-gold-text: #8A6324;
+
+  --accent-danger: #9A3412;
+  --accent-danger-hover: #7C2D12;
+  --accent-danger-bg: rgba(154, 52, 18, 0.08);
+  --accent-danger-border: rgba(154, 52, 18, 0.25);
+
+  --highlight-bg: rgba(238, 217, 164, 0.78);
+  --ornament-opacity: 0.3;
+}
+
+@layer base {
+  html,
+  body {
+    width: 100%;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    overscroll-behavior-y: none;
+    -webkit-text-size-adjust: 100%;
+    font-family: var(--font-sans);
+    background-color: #081B2E;
+    color: var(--text-primary);
+  }
+
+  #root {
+    width: 100%;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    background-color: #081B2E;
+  }
+
+  /* Prevent iOS Safari auto-zoom on focus (requires >= 16px) */
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a,
+  input {
+    outline-color: var(--accent-primary);
+  }
+}
+
+/* Safe-area support for notched iOS devices */
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.font-quran {
+  font-family: var(--font-serif);
+  line-height: 2.05;
+  text-wrap: balance;
+}
+
+.editorial-headline {
+  font-family: var(--font-serif);
+  text-wrap: balance;
+}
+
+/* Scalable reading typography (applies smoothly without shifting layout chrome) */
+.reading-title {
+  font-size: calc(1.28rem * var(--reading-font-scale, 1));
+  line-height: calc(var(--reading-line-height, 1.75) * 0.85);
+}
+
+@media (min-width: 640px) {
+  .reading-title {
+    font-size: calc(1.56rem * var(--reading-font-scale, 1));
+  }
+}
+
+.reading-summary {
+  font-size: calc(0.95rem * var(--reading-font-scale, 1));
+  line-height: var(--reading-line-height, 1.75);
+}
+
+.reading-ruling {
+  font-size: calc(1.02rem * var(--reading-font-scale, 1));
+  line-height: var(--reading-line-height, 1.75);
+}
+
+.reading-body {
+  font-size: calc(0.96rem * var(--reading-font-scale, 1));
+  line-height: var(--reading-line-height, 1.8);
+}
+
+.reading-evidence {
+  font-size: calc(0.9rem * var(--reading-font-scale, 1));
+  line-height: var(--reading-line-height, 1.8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
