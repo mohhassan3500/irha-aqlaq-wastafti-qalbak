@@ -83,14 +83,28 @@ export function MethodologyModal({
               ارح عقلك واستفتي قلبك
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="إغلاق نافذة المنهج والتنبيه"
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface-alt)] hover:text-[var(--text-primary)]"
-          >
-            <X className="h-5 w-5" aria-hidden="true" />
-          </button>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={onGoHome}
+              aria-label="العودة إلى الشاشة الرئيسية"
+              className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--accent-gold)]/65 bg-[var(--accent-gold-bg)] px-2.5 py-1.5 text-xs font-bold text-[var(--accent-gold-text)] transition-colors hover:border-[var(--accent-gold)]"
+            >
+              <Home
+                className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]"
+                aria-hidden="true"
+              />
+              <span>الرئيسية</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="إغلاق نافذة المنهج والتنبيه"
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface-alt)] hover:text-[var(--text-primary)]"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
         <div className="mt-5 space-y-4">

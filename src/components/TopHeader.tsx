@@ -37,11 +37,12 @@ export function TopHeader({
         <button
           type="button"
           onClick={onGoHome}
-          aria-label="العودة إلى الصفحة الرئيسية"
-          className="inline-flex min-w-0 cursor-pointer items-center gap-1.5 font-serif text-[13px] font-bold text-[var(--accent-primary)] transition-colors hover:text-[var(--accent-gold-text)] whitespace-nowrap shrink-0 sm:gap-2.5 sm:text-xl"
+          aria-label="العودة إلى الشاشة الرئيسية"
+          className="inline-flex min-w-0 cursor-pointer items-center gap-1.5 font-serif text-[14px] font-bold text-[var(--accent-primary)] transition-colors hover:text-[var(--accent-gold-text)] whitespace-nowrap shrink-0 sm:gap-2.5 sm:text-xl"
         >
           <AppLogo className="h-7 w-7 shrink-0 sm:h-10 sm:w-10" />
-          <span>ارح عقلك واستفتي قلبك</span>
+          <span className="sm:hidden">ارح عقلك</span>
+          <span className="hidden sm:inline">ارح عقلك واستفتي قلبك</span>
         </button>
 
         {/* Zone 2: Clean Single-Line Text Navigation Links */}
@@ -73,15 +74,15 @@ export function TopHeader({
           <button
             type="button"
             onClick={onGoHome}
-            aria-label="العودة للرئيسية"
-            title="العودة للرئيسية"
-            className="inline-flex min-h-[38px] min-w-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-1.5 text-xs font-bold text-[var(--accent-gold-text)] transition-colors hover:border-[var(--accent-gold)] hover:bg-[var(--bg-surface-alt)] whitespace-nowrap shrink-0 sm:min-h-[40px] sm:px-3"
+            aria-label="العودة إلى الشاشة الرئيسية"
+            title="العودة إلى الشاشة الرئيسية"
+            className="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1 rounded-lg border border-[var(--accent-gold)]/65 bg-[var(--accent-gold-bg)] px-2 py-1.5 text-xs font-bold text-[var(--accent-gold-text)] transition-colors hover:border-[var(--accent-gold)] hover:opacity-90 whitespace-nowrap shrink-0 sm:min-h-[40px] sm:gap-1.5 sm:px-3.5"
           >
             <Home
-              className="h-4 w-4 shrink-0 text-[var(--accent-gold)]"
+              className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)] sm:h-4 sm:w-4"
               aria-hidden="true"
             />
-            <span className="hidden sm:inline">الرئيسية</span>
+            <span>الرئيسية</span>
           </button>
 
           <button

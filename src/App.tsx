@@ -133,7 +133,6 @@ export default function App() {
   const handleGoHome = useCallback(() => {
     stopAllAudio();
     stopVoiceInput();
-    setShowSplash(false);
     setIsIndexOpen(false);
     setIsMethodologyOpen(false);
     setIsReadingSettingsOpen(false);
@@ -141,6 +140,7 @@ export default function App() {
     setQuery("");
     setHighlightedIssueId(null);
     setOpenIssueId(null);
+    setShowSplash(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [stopAllAudio, stopVoiceInput]);
 

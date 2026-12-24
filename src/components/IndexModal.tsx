@@ -197,15 +197,29 @@ export function IndexModal({
               </h2>
             </div>
 
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="إغلاق الفهرس"
-              className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold-text)]"
-            >
-              <span>إغلاق</span>
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={onGoHome}
+                aria-label="العودة إلى الشاشة الرئيسية"
+                className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--accent-gold)]/65 bg-[var(--accent-gold-bg)] px-2.5 py-1.5 text-xs font-bold text-[var(--accent-gold-text)] transition-colors hover:border-[var(--accent-gold)]"
+              >
+                <Home
+                  className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]"
+                  aria-hidden="true"
+                />
+                <span>الرئيسية</span>
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="إغلاق الفهرس"
+                className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold-text)]"
+              >
+                <span className="hidden sm:inline">إغلاق</span>
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
           </div>
 
           {/* Quick Filter Input inside Index (16px font to prevent iOS Safari zoom) */}
