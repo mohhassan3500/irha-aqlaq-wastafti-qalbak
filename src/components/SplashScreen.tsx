@@ -38,12 +38,14 @@ export function SplashScreen({
   onEnter,
   onEnterBidah,
 }: SplashScreenProps) {
+  const mainRef = useRef<HTMLElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const playTokenRef = useRef<number>(0);
   const isDismissedRef = useRef<boolean>(false);
   const playInFlightRef = useRef<boolean>(false);
 
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [awaitingGesture, setAwaitingGesture] = useState<boolean>(false);
   const [audioError, setAudioError] = useState<string | null>(null);
 
   const stopRecitation = useCallback(() => {
@@ -72,6 +74,78 @@ export function SplashScreen({
 
     activeSplashAudio = null;
     setIsPlaying(false);
+    setAwaitingGesture(false);
+  }, []);
+
+  const startRecitation = useCallback((fromUserGesture: boolean) => {
+    const audio = audioRef.current;
+    if (!audio || isDismissedRef.current) return;
+
+    // Prevent any echo or double playback: stop shared audio & reset splash audio first
+    stopSharedAudioElement();
+    if (activeSplashAudio && activeSplashAudio !== audio) {
+      try {
+        activeSplashAudio.pause();
+        activeSplashAudio.currentTime = 0;
+      } catch {
+        // ignore
+      }
+    }
+    activeSplashAudio = audio;
+
+    try {
+      audio.pause();
+      audio.currentTime = 0;
+    } catch {
+      // Ignore seek error before metadata loads
+    }
+
+    isDismissedRef.current = false;
+    playTokenRef.current += 1;
+    const myToken = playTokenRef.current;
+    playInFlightRef.current = true;
+    setAudioError(null);
+
+    const playPromise = audio.play();
+    if (playPromise !== undefined) {
+      playPromise
+        .then(() => {
+          playInFlightRef.current = false;
+          if (isDismissedRef.current || playTokenRef.current !== myToken) {
+            try {
+              audio.pause();
+              audio.currentTime = 0;
+            } catch {
+              // ignore
+            }
+            setIsPlaying(false);
+            return;
+          }
+          setAwaitingGesture(false);
+          setIsPlaying(true);
+        })
+        .catch((err: unknown) => {
+          playInFlightRef.current = false;
+          setIsPlaying(false);
+          if (isDismissedRef.current || playTokenRef.current !== myToken) {
+            return;
+          }
+          const errName =
+            err && typeof err === "object" && "name" in err
+              ? String((err as { name?: unknown }).name)
+              : "";
+
+          if (!fromUserGesture || errName === "NotAllowedError") {
+            // iOS / PWA autoplay policy blocked playback: enter silent awaiting-touch mode
+            setAudioError(null);
+            setAwaitingGesture(true);
+          } else if (errName !== "AbortError") {
+            setAudioError("تعذّر تشغيل التلاوة. يرجى الضغط مجدداً.");
+          }
+        });
+    } else {
+      playInFlightRef.current = false;
+    }
   }, []);
 
   useEffect(() => {
@@ -82,6 +156,10 @@ export function SplashScreen({
         unregisterStopper();
       };
     }
+
+    // Ensure legacy iOS Safari inline playback attribute is explicitly set on the DOM node
+    audio.setAttribute("webkit-playsinline", "true");
+    audio.setAttribute("playsinline", "true");
 
     // Stop any leftover splash audio before binding this single <audio> ref
     if (activeSplashAudio && activeSplashAudio !== audio) {
@@ -97,10 +175,15 @@ export function SplashScreen({
 
     const handlePlay = () => {
       if (isDismissedRef.current) {
-        audio.pause();
-        audio.currentTime = 0;
+        try {
+          audio.pause();
+          audio.currentTime = 0;
+        } catch {
+          // ignore
+        }
         return;
       }
+      setAwaitingGesture(false);
       setIsPlaying(true);
       setAudioError(null);
     };
@@ -114,7 +197,8 @@ export function SplashScreen({
     const handleError = () => {
       playInFlightRef.current = false;
       setIsPlaying(false);
-      setAudioError("تعذّر تحميل التلاوة الصوتية حالياً.");
+      // Do not show a noisy error banner during blocked autoplay; keep tap-to-play ready
+      setAwaitingGesture(true);
     };
     const handleLeavePage = () => {
       if (document.hidden) {
@@ -129,37 +213,17 @@ export function SplashScreen({
     window.addEventListener("pagehide", stopRecitation);
     document.addEventListener("visibilitychange", handleLeavePage);
 
-    // Attempt autoplay strictly once (prevent duplicate triggers on remount)
+    // Attempt autoplay strictly once (avoid duplicate triggers on rapid remount)
     const now = Date.now();
     if (
-      now - lastAutoPlayTimestamp > 1500 &&
+      now - lastAutoPlayTimestamp > 1200 &&
       audio.paused &&
       !playInFlightRef.current
     ) {
       lastAutoPlayTimestamp = now;
-      playTokenRef.current += 1;
-      const myToken = playTokenRef.current;
-      playInFlightRef.current = true;
-
-      const playPromise = audio.play();
-      if (playPromise !== undefined) {
-        playPromise
-          .then(() => {
-            playInFlightRef.current = false;
-            if (isDismissedRef.current || playTokenRef.current !== myToken) {
-              audio.pause();
-              audio.currentTime = 0;
-              setIsPlaying(false);
-            }
-          })
-          .catch(() => {
-            // Expected on iOS Safari before user gesture — button stays ready
-            playInFlightRef.current = false;
-            setIsPlaying(false);
-          });
-      } else {
-        playInFlightRef.current = false;
-      }
+      startRecitation(false);
+    } else if (audio.paused) {
+      setAwaitingGesture(true);
     }
 
     return () => {
@@ -172,58 +236,73 @@ export function SplashScreen({
       window.removeEventListener("pagehide", stopRecitation);
       document.removeEventListener("visibilitychange", handleLeavePage);
     };
-  }, [stopRecitation]);
+  }, [stopRecitation, startRecitation]);
+
+  // One-time tap-anywhere listener on SplashScreen when iOS blocks initial autoplay
+  useEffect(() => {
+    if (!awaitingGesture) return;
+    const container = mainRef.current;
+    if (!container) return;
+
+    let consumed = false;
+
+    const detach = () => {
+      container.removeEventListener("touchstart", handleFirstGesture);
+      container.removeEventListener("click", handleFirstGesture);
+    };
+
+    const handleFirstGesture = (event: Event) => {
+      if (consumed || isDismissedRef.current) {
+        detach();
+        return;
+      }
+
+      const target = event.target as HTMLElement | null;
+      // Do not hijack taps on interactive buttons («ابدأ», «البدع», «أوضاع القراءة», «استمع للآية»)
+      if (target?.closest("button, a, [data-splash-ignore-gesture]")) {
+        return;
+      }
+
+      consumed = true;
+      detach();
+      setAwaitingGesture(false);
+      startRecitation(true);
+    };
+
+    container.addEventListener("touchstart", handleFirstGesture, {
+      passive: true,
+    });
+    container.addEventListener("click", handleFirstGesture);
+
+    return () => {
+      detach();
+    };
+  }, [awaitingGesture, startRecitation]);
 
   const handleToggleAudio = useCallback(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
+    setAwaitingGesture(false);
     setAudioError(null);
 
-    // Prevent duplicate playback: if currently playing or starting, pause & reset cleanly
+    // Explicit manual toggle: if currently playing or starting, pause & reset cleanly
     if (!audio.paused || playInFlightRef.current) {
       playTokenRef.current += 1;
       playInFlightRef.current = false;
-      audio.pause();
+      try {
+        audio.pause();
+        audio.currentTime = 0;
+      } catch {
+        // ignore
+      }
       setIsPlaying(false);
       return;
     }
 
-    // Stop any shared opinion audio or speechSynthesis so voices can never overlap
-    stopSharedAudioElement();
-
-    if (audio.ended) {
-      audio.currentTime = 0;
-    }
-
-    isDismissedRef.current = false;
-    playTokenRef.current += 1;
-    const myToken = playTokenRef.current;
-    playInFlightRef.current = true;
-
     // Trigger play() synchronously inside user onClick for iOS Safari
-    const playPromise = audio.play();
-    if (playPromise !== undefined) {
-      playPromise
-        .then(() => {
-          playInFlightRef.current = false;
-          if (isDismissedRef.current || playTokenRef.current !== myToken) {
-            audio.pause();
-            audio.currentTime = 0;
-            setIsPlaying(false);
-          } else {
-            setIsPlaying(true);
-          }
-        })
-        .catch(() => {
-          playInFlightRef.current = false;
-          setIsPlaying(false);
-          setAudioError("تعذّر تشغيل التلاوة. يرجى الضغط مجدداً.");
-        });
-    } else {
-      playInFlightRef.current = false;
-    }
-  }, []);
+    startRecitation(true);
+  }, [startRecitation]);
 
   const handleEnter = useCallback(() => {
     stopRecitation();
@@ -236,13 +315,17 @@ export function SplashScreen({
   }, [stopRecitation, onEnterBidah]);
 
   return (
-    <main className="safe-top safe-bottom relative flex min-h-[100dvh] w-full flex-col items-center justify-between overflow-x-hidden bg-[var(--bg-header)] px-5 py-6 text-[var(--text-primary)] sm:px-6 sm:py-10">
-      {/* Single declarative <audio> element via useRef (no loop, no duplicate Audio instances) */}
+    <main
+      ref={mainRef}
+      className="safe-top safe-bottom relative flex min-h-[100dvh] w-full flex-col items-center justify-between overflow-x-hidden bg-[var(--bg-header)] px-5 py-6 text-[var(--text-primary)] sm:px-6 sm:py-10"
+    >
+      {/* Single declarative <audio> element with preload="auto", playsInline & webkit-playsinline */}
       <audio
         ref={audioRef}
         src={SPLASH_VERSE_AUDIO_URL}
-        preload="metadata"
+        preload="auto"
         playsInline
+        {...({ "webkit-playsinline": "true" } as Record<string, string>)}
       />
 
       {/* Quick Reading Mode button at top corner */}
@@ -343,22 +426,29 @@ export function SplashScreen({
           </footer>
         </blockquote>
 
-        {/* Prominent, single-click iOS-safe Play/Pause toggle for the verse */}
+        {/* Prominent, single-click iOS-safe Play/Pause toggle with gentle golden glow when awaiting first touch */}
         <div className="mt-4 flex flex-col items-center justify-center">
           <button
             type="button"
             onClick={handleToggleAudio}
             aria-pressed={isPlaying}
-            className={`inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2.5 rounded-xl border px-6 py-2 text-sm font-semibold transition-colors whitespace-nowrap ${
+            className={`inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2.5 rounded-xl border px-6 py-2 text-sm font-semibold transition-all whitespace-nowrap ${
               isPlaying
                 ? "border-[var(--accent-danger)] bg-[var(--accent-danger)] text-white hover:bg-[var(--accent-danger-hover)]"
-                : "border-[var(--accent-primary)] bg-[var(--bg-surface)] text-[var(--accent-primary)] hover:bg-[var(--bg-surface-alt)]"
+                : awaitingGesture
+                  ? "animate-pulse border-[#E5C158] bg-[#0C263B] text-[#E5C158] shadow-[0_0_22px_rgba(212,175,55,0.42)] ring-2 ring-[#D4AF37]/45 hover:bg-[#10304B]"
+                  : "border-[var(--accent-primary)] bg-[var(--bg-surface)] text-[var(--accent-primary)] hover:bg-[var(--bg-surface-alt)]"
             }`}
           >
             {isPlaying ? (
               <>
                 <Pause className="h-4 w-4" aria-hidden="true" />
                 <span>إيقاف التلاوة</span>
+              </>
+            ) : awaitingGesture ? (
+              <>
+                <Volume2 className="h-4 w-4 text-[#D4AF37]" aria-hidden="true" />
+                <span>🔊 اضغط لسماع الآية</span>
               </>
             ) : (
               <>
@@ -368,7 +458,13 @@ export function SplashScreen({
             )}
           </button>
 
-          {audioError && (
+          {awaitingGesture && !isPlaying && (
+            <p className="mt-2 text-xs font-medium text-[#E5C158]/85">
+              المس الشاشة لتشغيل صوت الآية
+            </p>
+          )}
+
+          {audioError && !awaitingGesture && (
             <p role="alert" className="mt-2 text-xs text-[var(--accent-danger)]">
               {audioError}
             </p>
