@@ -265,6 +265,11 @@ const CATEGORY_META: Record<
     ornament: "khatam",
     iconName: "scale",
   },
+  "تقنية ورقمية": {
+    paletteKey: "lapis",
+    ornament: "diamond",
+    iconName: "scale",
+  },
   "آداب وأخلاق": {
     paletteKey: "burgundy",
     ornament: "arch",
