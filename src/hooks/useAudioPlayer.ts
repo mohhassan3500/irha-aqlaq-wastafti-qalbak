@@ -1,9 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { AudioSpeed, TtsVoiceId } from "./useReadingPreferences.ts";
 import type { AudioPlaybackState, MadhabKey } from "../types/fiqh.ts";
-import { getOpinionAudioFilename } from "../utils/audioExport.ts";
+import {
+  applySharedPlaybackRate,
+  buildTtsCacheKey,
+  getCachedAudioUrl,
+  getSharedAudioElement,
+  setCachedAudioUrl,
+  stopAllManagedAudio,
+} from "../utils/audioManager.ts";
 
-// Cache missing local /audio/*.mp3 paths in memory so subsequent taps fall back to speechSynthesis instantly
-const missingLocalMp3Cache = new Set<string>();
+interface UseAudioPlayerOptions {
+  voice: TtsVoiceId;
+  playbackRate: AudioSpeed;
+}
 
 function pickPreferredArabicVoice(
   voices: SpeechSynthesisVoice[]
@@ -34,55 +44,30 @@ function pickPreferredArabicVoice(
   return anyArabic ? anyArabic.voice : null;
 }
 
-export function useAudioPlayer() {
+export function useAudioPlayer({ voice, playbackRate }: UseAudioPlayerOptions) {
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
   const [status, setStatus] = useState<AudioPlaybackState>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const voicesRef = useRef<SpeechSynthesisVoice[]>([]);
   const activeUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
-  // Single reusable <audio> element via ref so opinion MP3s can never overlap
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
   const sessionIdRef = useRef<number>(0);
 
-  const getOrCreateAudioElement = useCallback((): HTMLAudioElement | null => {
-    if (typeof window === "undefined") return null;
-    if (!audioRef.current) {
-      const el = new Audio();
-      el.setAttribute("playsinline", "true");
-      el.preload = "auto";
-      audioRef.current = el;
-    }
-    return audioRef.current;
-  }, []);
+  // Sync audio playback speed live if the user adjusts speed while listening
+  useEffect(() => {
+    applySharedPlaybackRate(playbackRate);
+  }, [playbackRate]);
 
   const stopAll = useCallback(() => {
     sessionIdRef.current += 1;
 
-    if (audioRef.current) {
-      const audio = audioRef.current;
-      audio.onplaying = null;
-      audio.onended = null;
-      audio.onerror = null;
-      try {
-        audio.pause();
-        audio.currentTime = 0;
-      } catch {
-        // ignore
-      }
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
     }
 
-    if (
-      typeof window !== "undefined" &&
-      typeof window.speechSynthesis !== "undefined"
-    ) {
-      try {
-        window.speechSynthesis.cancel();
-      } catch {
-        // ignore
-      }
-    }
-
+    stopAllManagedAudio();
     activeUtteranceRef.current = null;
     setActiveCardId(null);
     setStatus("idle");
@@ -135,11 +120,9 @@ export function useAudioPlayer() {
         typeof window.speechSynthesis === "undefined" ||
         typeof window.SpeechSynthesisUtterance === "undefined"
       ) {
-        setActiveCardId(cardId);
-        setStatus("error");
-        setErrorMessage(
-          "عذراً، القراءة الصوتية غير مدعومة على هذا المتصفح أو الجهاز حالياً."
-        );
+        setActiveCardId(null);
+        setStatus("idle");
+        setErrorMessage(null);
         return;
       }
 
@@ -175,7 +158,7 @@ export function useAudioPlayer() {
         utterance.lang = "ar-EG";
       }
 
-      utterance.rate = 0.95;
+      utterance.rate = playbackRate;
       utterance.pitch = 1.0;
 
       utterance.onstart = () => {
@@ -196,20 +179,15 @@ export function useAudioPlayer() {
         }
       };
 
-      utterance.onerror = (event) => {
-        if (event.error === "canceled" || event.error === "interrupted") {
-          return;
-        }
+      utterance.onerror = () => {
         if (
           sessionIdRef.current === mySession &&
           activeUtteranceRef.current === utterance
         ) {
           activeUtteranceRef.current = null;
-          setActiveCardId(cardId);
-          setStatus("error");
-          setErrorMessage(
-            "تعذّر تشغيل الصوت على هذا الجهاز. تأكد من إلغاء الوضع الصامت وتفعيل الصوت العربي في إعدادات الجهاز."
-          );
+          setActiveCardId(null);
+          setStatus("idle");
+          setErrorMessage(null);
         }
       };
 
@@ -222,65 +200,23 @@ export function useAudioPlayer() {
         window.speechSynthesis.speak(utterance);
       } catch {
         activeUtteranceRef.current = null;
-        setActiveCardId(cardId);
-        setStatus("error");
-        setErrorMessage(
-          "عذراً، القراءة الصوتية غير مدعومة على هذا الجهاز حالياً."
-        );
+        setActiveCardId(null);
+        setStatus("idle");
+        setErrorMessage(null);
       }
     },
-    []
+    [playbackRate]
   );
 
-  /**
-   * Unified opinion audio player:
-   * 1. Checks opinion.audioUrl first, or local path `/audio/${issueId}-${madhhab}.mp3`.
-   *    If MP3 exists and plays, streams via a single reusable <audio> element.
-   * 2. If MP3 does not exist or fails to load, seamlessly falls back to browser
-   *    window.speechSynthesis (preferring ar-EG, then ar-SA).
-   */
-  const playOpinionAudio = useCallback(
+  const playUrlOnSharedElement = useCallback(
     (
-      issueId: string,
-      madhhab: MadhabKey,
+      audio: HTMLAudioElement,
+      url: string,
+      cardId: string,
       text: string,
-      audioUrl?: string | null
+      mySession: number
     ) => {
-      const cardId = `${issueId}:${madhhab}`;
-
-      // Clicking an active loading/playing card stops playback immediately
-      if (
-        activeCardId === cardId &&
-        (status === "playing" || status === "loading")
-      ) {
-        stopAll();
-        return;
-      }
-
-      // Stop any prior MP3 or speechSynthesis before starting
-      stopAll();
-      const mySession = sessionIdRef.current;
-
-      const explicitUrl = audioUrl && audioUrl.trim() ? audioUrl.trim() : null;
-      const localMp3Path = getOpinionAudioFilename(issueId, madhhab);
-      const candidateMp3Url = explicitUrl || localMp3Path;
-      const isLocalCandidate = !explicitUrl;
-
-      // If we already know this local MP3 isn't uploaded yet, speak synchronously (best for iOS Safari)
-      if (isLocalCandidate && missingLocalMp3Cache.has(localMp3Path)) {
-        speakWithBrowserFallback(cardId, text, mySession);
-        return;
-      }
-
-      const audio = getOrCreateAudioElement();
-      if (!audio) {
-        speakWithBrowserFallback(cardId, text, mySession);
-        return;
-      }
-
-      setActiveCardId(cardId);
-      setStatus("loading");
-      setErrorMessage(null);
+      if (sessionIdRef.current !== mySession) return;
 
       let fallbackTriggered = false;
       const triggerFallback = () => {
@@ -289,9 +225,6 @@ export function useAudioPlayer() {
         audio.onplaying = null;
         audio.onended = null;
         audio.onerror = null;
-        if (isLocalCandidate) {
-          missingLocalMp3Cache.add(localMp3Path);
-        }
         speakWithBrowserFallback(cardId, text, mySession);
       };
 
@@ -300,6 +233,11 @@ export function useAudioPlayer() {
           audio.pause();
           audio.currentTime = 0;
           return;
+        }
+        try {
+          audio.playbackRate = playbackRate;
+        } catch {
+          // ignore
         }
         setActiveCardId(cardId);
         setStatus("playing");
@@ -317,8 +255,13 @@ export function useAudioPlayer() {
         triggerFallback();
       };
 
-      audio.src = candidateMp3Url;
-      audio.currentTime = 0;
+      audio.src = url;
+      try {
+        audio.currentTime = 0;
+        audio.playbackRate = playbackRate;
+      } catch {
+        // ignore
+      }
 
       const playPromise = audio.play();
       if (playPromise !== undefined) {
@@ -327,11 +270,124 @@ export function useAudioPlayer() {
         });
       }
     },
+    [playbackRate, speakWithBrowserFallback]
+  );
+
+  /**
+   * Unified Single-Audio-Manager player:
+   * 1. Stops any currently playing audio (including Splash verse).
+   * 2. Plays explicit opinion.audioUrl if configured, OR serves from in-memory Object URL cache (voice + text).
+   * 3. Otherwise requests POST /api/tts with { text, voice } -> caches MP3 blob URL -> plays with audio.playbackRate.
+   * 4. Silently falls back to window.speechSynthesis (ar-EG -> ar-SA) if /api/tts is unavailable.
+   */
+  const playOpinionAudio = useCallback(
+    (
+      issueId: string,
+      madhhab: MadhabKey,
+      text: string,
+      audioUrl?: string | null
+    ) => {
+      const cardId = `${issueId}:${madhhab}`;
+
+      // Tapping an active loading/playing button stops playback immediately
+      if (
+        activeCardId === cardId &&
+        (status === "playing" || status === "loading")
+      ) {
+        stopAll();
+        return;
+      }
+
+      // Stop every running audio source (including splash verse & previous fetches)
+      stopAll();
+      const mySession = sessionIdRef.current;
+
+      const audio = getSharedAudioElement();
+      if (!audio) {
+        speakWithBrowserFallback(cardId, text, mySession);
+        return;
+      }
+
+      // 1. Direct pre-hosted MP3 URL if explicitly configured
+      const explicitUrl = audioUrl && audioUrl.trim() ? audioUrl.trim() : null;
+      if (explicitUrl) {
+        setActiveCardId(cardId);
+        setStatus("loading");
+        setErrorMessage(null);
+        playUrlOnSharedElement(audio, explicitUrl, cardId, text, mySession);
+        return;
+      }
+
+      // 2. Instant playback from in-memory Object URL cache (keyed by voice + text)
+      const cacheKey = buildTtsCacheKey(voice, text);
+      const cachedUrl = getCachedAudioUrl(cacheKey);
+      if (cachedUrl) {
+        setActiveCardId(cardId);
+        setStatus("loading");
+        setErrorMessage(null);
+        playUrlOnSharedElement(audio, cachedUrl, cardId, text, mySession);
+        return;
+      }
+
+      // 3. Request Natural Egyptian Neural MP3 from POST /api/tts
+      setActiveCardId(cardId);
+      setStatus("loading");
+      setErrorMessage(null);
+
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
+
+      void (async () => {
+        try {
+          const response = await fetch("/api/tts", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ text, voice }),
+            signal: controller.signal,
+          });
+
+          if (sessionIdRef.current !== mySession) return;
+
+          const contentType = response.headers.get("content-type") || "";
+          if (!response.ok || !contentType.toLowerCase().includes("audio")) {
+            throw new Error(`TTS endpoint unavailable (${response.status})`);
+          }
+
+          const blob = await response.blob();
+          if (sessionIdRef.current !== mySession) return;
+
+          if (!blob || blob.size === 0) {
+            throw new Error("Empty audio blob received");
+          }
+
+          const objectUrl = URL.createObjectURL(blob);
+          setCachedAudioUrl(cacheKey, objectUrl);
+          playUrlOnSharedElement(audio, objectUrl, cardId, text, mySession);
+        } catch (err) {
+          if (
+            controller.signal.aborted ||
+            sessionIdRef.current !== mySession ||
+            (err instanceof DOMException && err.name === "AbortError")
+          ) {
+            return;
+          }
+          // Seamless silent fallback to browser speechSynthesis (ar-EG -> ar-SA)
+          speakWithBrowserFallback(cardId, text, mySession);
+        } finally {
+          if (abortControllerRef.current === controller) {
+            abortControllerRef.current = null;
+          }
+        }
+      })();
+    },
     [
       activeCardId,
       status,
+      voice,
       stopAll,
-      getOrCreateAudioElement,
+      playUrlOnSharedElement,
       speakWithBrowserFallback,
     ]
   );

@@ -203,7 +203,7 @@ export function MadhabCard({
           {isLoadingAudio ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              <span>جارٍ التحميل...</span>
+              <span>⏳ جاري تجهيز الصوت...</span>
             </>
           ) : isPlaying ? (
             <>
@@ -211,7 +211,7 @@ export function MadhabCard({
                 className="h-3.5 w-3.5 fill-current"
                 aria-hidden="true"
               />
-              <span>إيقاف</span>
+              <span>⏹️ إيقاف</span>
             </>
           ) : (
             <>

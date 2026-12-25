@@ -2,21 +2,53 @@ import { useCallback, useEffect, useState } from "react";
 
 export type ReadingTheme = "light" | "sepia" | "night";
 export type LineSpacing = "normal" | "relaxed";
+export type TtsVoiceId = "ar-EG-ShakirNeural" | "ar-EG-SalmaNeural";
+export type AudioSpeed = 0.9 | 1.0 | 1.15;
 
 export interface ReadingPreferences {
   theme: ReadingTheme;
   fontScale: number;
   lineSpacing: LineSpacing;
+  ttsVoice: TtsVoiceId;
+  audioSpeed: AudioSpeed;
 }
 
 const STORAGE_KEY = "arah_aqlak_reading_prefs_v2";
 
 export const FONT_SCALE_STEPS = [0.9, 1.0, 1.12, 1.24, 1.36] as const;
 
+export const TTS_VOICE_OPTIONS: readonly {
+  id: TtsVoiceId;
+  label: string;
+  subtitle: string;
+}[] = [
+  {
+    id: "ar-EG-ShakirNeural",
+    label: "صوت مصري رجالي (شاكر)",
+    subtitle: "افتراضي · نبرة هادئة واضحة",
+  },
+  {
+    id: "ar-EG-SalmaNeural",
+    label: "صوت مصري نسائي (سلمى)",
+    subtitle: "بديل · نبرة طبيعية مريحة",
+  },
+];
+
+export const AUDIO_SPEED_OPTIONS: readonly {
+  value: AudioSpeed;
+  label: string;
+}[] = [
+  { value: 0.9, label: "أهدأ (0.9)" },
+  { value: 1.0, label: "عادي (1.0)" },
+  { value: 1.15, label: "أسرع قليلاً (1.15)" },
+];
+
 const DEFAULT_PREFERENCES: ReadingPreferences = {
   theme: "night",
   fontScale: 1.0,
   lineSpacing: "normal",
+  ttsVoice: "ar-EG-ShakirNeural",
+  audioSpeed: 1.0,
 };
 
 const ROYAL_SHELL_META_COLOR = "#081B2E";
@@ -47,7 +79,26 @@ function readStoredPreferences(): ReadingPreferences {
         ? parsed.fontScale
         : DEFAULT_PREFERENCES.fontScale;
 
-    return { theme, fontScale: parsedScale, lineSpacing };
+    const ttsVoice: TtsVoiceId =
+      parsed.ttsVoice === "ar-EG-ShakirNeural" ||
+      parsed.ttsVoice === "ar-EG-SalmaNeural"
+        ? parsed.ttsVoice
+        : DEFAULT_PREFERENCES.ttsVoice;
+
+    const audioSpeed: AudioSpeed =
+      parsed.audioSpeed === 0.9 ||
+      parsed.audioSpeed === 1.0 ||
+      parsed.audioSpeed === 1.15
+        ? parsed.audioSpeed
+        : DEFAULT_PREFERENCES.audioSpeed;
+
+    return {
+      theme,
+      fontScale: parsedScale,
+      lineSpacing,
+      ttsVoice,
+      audioSpeed,
+    };
   } catch {
     return DEFAULT_PREFERENCES;
   }
@@ -94,6 +145,14 @@ export function useReadingPreferences() {
     setPreferences((prev) => ({ ...prev, lineSpacing }));
   }, []);
 
+  const setTtsVoice = useCallback((ttsVoice: TtsVoiceId) => {
+    setPreferences((prev) => ({ ...prev, ttsVoice }));
+  }, []);
+
+  const setAudioSpeed = useCallback((audioSpeed: AudioSpeed) => {
+    setPreferences((prev) => ({ ...prev, audioSpeed }));
+  }, []);
+
   const increaseFont = useCallback(() => {
     setPreferences((prev) => {
       const next = FONT_SCALE_STEPS.find((step) => step > prev.fontScale + 0.01);
@@ -121,6 +180,8 @@ export function useReadingPreferences() {
     preferences,
     setTheme,
     setLineSpacing,
+    setTtsVoice,
+    setAudioSpeed,
     increaseFont,
     decreaseFont,
     resetPreferences,

@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, BookOpen, Moon, Pause, Sun, Volume2 } from "lucide-react";
 import type { ReadingTheme } from "../hooks/useReadingPreferences.ts";
+import {
+  registerExternalAudioStopper,
+  stopSharedAudioElement,
+} from "../utils/audioManager.ts";
 import { AppLogo } from "./AppLogo.tsx";
 
 const SPLASH_VERSE_AUDIO_URL =
@@ -58,8 +62,13 @@ export function SplashScreen({
   }, []);
 
   useEffect(() => {
+    const unregisterStopper = registerExternalAudioStopper(stopRecitation);
     const audio = audioRef.current;
-    if (!audio) return;
+    if (!audio) {
+      return () => {
+        unregisterStopper();
+      };
+    }
 
     // Stop any leftover splash audio before binding this single <audio> ref
     if (activeSplashAudio && activeSplashAudio !== audio) {
@@ -141,6 +150,7 @@ export function SplashScreen({
     }
 
     return () => {
+      unregisterStopper();
       stopRecitation();
       audio.removeEventListener("play", handlePlay);
       audio.removeEventListener("pause", handlePause);
@@ -166,17 +176,8 @@ export function SplashScreen({
       return;
     }
 
-    // Cancel any browser speechSynthesis so voices can never overlap
-    if (
-      typeof window !== "undefined" &&
-      typeof window.speechSynthesis !== "undefined"
-    ) {
-      try {
-        window.speechSynthesis.cancel();
-      } catch {
-        // ignore
-      }
-    }
+    // Stop any shared opinion audio or speechSynthesis so voices can never overlap
+    stopSharedAudioElement();
 
     if (audio.ended) {
       audio.currentTime = 0;

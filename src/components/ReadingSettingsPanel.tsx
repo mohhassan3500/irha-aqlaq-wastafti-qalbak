@@ -1,8 +1,12 @@
-import { BookOpen, Home, Moon, RotateCcw, Sun, X } from "lucide-react";
-import type {
-  LineSpacing,
-  ReadingPreferences,
-  ReadingTheme,
+import { BookOpen, Home, Moon, RotateCcw, Sun, Volume2, X } from "lucide-react";
+import {
+  AUDIO_SPEED_OPTIONS,
+  TTS_VOICE_OPTIONS,
+  type AudioSpeed,
+  type LineSpacing,
+  type ReadingPreferences,
+  type ReadingTheme,
+  type TtsVoiceId,
 } from "../hooks/useReadingPreferences.ts";
 import { toArabicNumber } from "../utils/issueThemes.ts";
 
@@ -13,6 +17,8 @@ interface ReadingSettingsPanelProps {
   canDecreaseFont: boolean;
   onSelectTheme: (theme: ReadingTheme) => void;
   onSelectLineSpacing: (spacing: LineSpacing) => void;
+  onSelectTtsVoice: (voice: TtsVoiceId) => void;
+  onSelectAudioSpeed: (speed: AudioSpeed) => void;
   onIncreaseFont: () => void;
   onDecreaseFont: () => void;
   onReset: () => void;
@@ -65,6 +71,8 @@ export function ReadingSettingsPanel({
   canDecreaseFont,
   onSelectTheme,
   onSelectLineSpacing,
+  onSelectTtsVoice,
+  onSelectAudioSpeed,
   onIncreaseFont,
   onDecreaseFont,
   onReset,
@@ -214,6 +222,64 @@ export function ReadingSettingsPanel({
                   onClick={() => onSelectLineSpacing(opt.value)}
                   aria-pressed={active}
                   className={`min-h-[42px] cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+                    active
+                      ? "bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 4. Egyptian Neural TTS Voice & Speed Settings */}
+        <div className="mt-5 border-t border-[var(--border-subtle)] pt-4">
+          <p className="mb-2.5 flex items-center gap-1.5 text-xs font-bold text-[var(--accent-gold)]">
+            <Volume2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>إعدادات القراءة الصوتية (صوت مصري طبيعي)</span>
+          </p>
+
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {TTS_VOICE_OPTIONS.map((option) => {
+              const isSelected = preferences.ttsVoice === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => onSelectTtsVoice(option.id)}
+                  aria-pressed={isSelected}
+                  className={`flex min-h-[54px] cursor-pointer flex-col items-start justify-center rounded-xl border-2 px-3 py-2 text-start transition-colors ${
+                    isSelected
+                      ? "border-[var(--accent-primary)] bg-[var(--accent-primary-soft)]"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-surface-soft)] hover:border-[var(--border-strong)]"
+                  }`}
+                >
+                  <span className="text-xs font-bold text-[var(--text-primary)]">
+                    {option.label}
+                  </span>
+                  <span className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                    {option.subtitle}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <p className="mt-3.5 mb-2 text-xs font-semibold text-[var(--text-muted)]">
+            سرعة القراءة الصوتية
+          </p>
+          <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-[var(--bg-tab-track)] p-1">
+            {AUDIO_SPEED_OPTIONS.map((opt) => {
+              const active = preferences.audioSpeed === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => onSelectAudioSpeed(opt.value)}
+                  aria-pressed={active}
+                  className={`min-h-[40px] cursor-pointer rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors ${
                     active
                       ? "bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs"
                       : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"

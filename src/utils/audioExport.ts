@@ -8,7 +8,13 @@ export function getOpinionAudioFilename(
 }
 
 export function buildOpinionReadingText(opinion: MadhabOpinion): string {
-  return `${opinion.madhabName}. ${opinion.rulingSummary}. ${opinion.explanation}. والدليل: ${opinion.evidenceText}`;
+  const madhabLabel = opinion.madhabName.startsWith("المذهب ")
+    ? opinion.madhabName
+    : `مذهب ${opinion.madhabName}`;
+  const cleanSummary = opinion.rulingSummary.trim().replace(/\.$/, "");
+  const cleanExplanation = opinion.explanation.trim().replace(/\.$/, "");
+  const cleanEvidence = opinion.evidenceText.trim().replace(/\.$/, "");
+  return `${madhabLabel}: ${cleanSummary}. ${cleanExplanation}. الدليل: ${cleanEvidence}.`;
 }
 
 export function formatSingleOpinionAudioExport(

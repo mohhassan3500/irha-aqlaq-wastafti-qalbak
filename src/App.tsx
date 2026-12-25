@@ -54,6 +54,8 @@ export default function App() {
     preferences,
     setTheme,
     setLineSpacing,
+    setTtsVoice,
+    setAudioSpeed,
     increaseFont,
     decreaseFont,
     resetPreferences,
@@ -76,7 +78,10 @@ export default function App() {
     audioError,
     playOpinionAudio,
     stopAllAudio,
-  } = useAudioPlayer();
+  } = useAudioPlayer({
+    voice: preferences.ttsVoice,
+    playbackRate: preferences.audioSpeed,
+  });
 
   // Auto-open the top match when searching so four-madhab cards appear immediately
   useEffect(() => {
@@ -564,6 +569,8 @@ export default function App() {
         canDecreaseFont={canDecreaseFont}
         onSelectTheme={setTheme}
         onSelectLineSpacing={setLineSpacing}
+        onSelectTtsVoice={setTtsVoice}
+        onSelectAudioSpeed={setAudioSpeed}
         onIncreaseFont={increaseFont}
         onDecreaseFont={decreaseFont}
         onReset={resetPreferences}

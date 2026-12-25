@@ -250,6 +250,11 @@ const CATEGORY_META: Record<
     ornament: "arch",
     iconName: "bookOpen",
   },
+  "البدع في عصرنا اليوم": {
+    paletteKey: "bronze",
+    ornament: "khatam",
+    iconName: "bookOpen",
+  },
   "معاملات مالية": {
     paletteKey: "emerald",
     ornament: "khatam",

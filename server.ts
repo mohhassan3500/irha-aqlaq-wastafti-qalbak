@@ -3,10 +3,8 @@ import express from "express";
 import http from "http";
 import path from "path";
 import { fileURLToPath } from "url";
-import {
-  generateEgyptianSpeech,
-  transcribeArabicAudio,
-} from "./server/geminiAudio.ts";
+import ttsHandler from "./api/tts.js";
+import { transcribeArabicAudio } from "./server/geminiAudio.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -25,48 +23,9 @@ async function createServer() {
   const app = express();
   app.use(express.json({ limit: "6mb" }));
 
-  // POST /api/tts — generates Egyptian Arabic audio for a madhab card via Gemini 3.8 Flash Lite TTS
-  app.post("/api/tts", async (req, res) => {
-    try {
-      const { text, cacheKey } = req.body ?? {};
-      if (typeof text !== "string" || !text.trim()) {
-        res.status(400).json({ error: "النص المطلوب قراءته غير صالح." });
-        return;
-      }
-
-      const trimmed = text.trim();
-      if (trimmed.length > 1400) {
-        res
-          .status(400)
-          .json({ error: "النص المطلوب أطول من الحد المسموح للقراءة الصوتية." });
-        return;
-      }
-
-      const safeKey =
-        typeof cacheKey === "string" && cacheKey.trim()
-          ? cacheKey.trim().slice(0, 120)
-          : undefined;
-
-      const result = await generateEgyptianSpeech(trimmed, safeKey);
-      res.json(result);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      console.error("TTS generation error:", message);
-
-      if (message === "GEMINI_API_KEY_MISSING") {
-        res.status(503).json({
-          code: "TTS_UNAVAILABLE",
-          error:
-            "خدمة الصوت السحابية غير مفعّلة حالياً، يمكنك الاستماع عبر صوت المتصفح.",
-        });
-        return;
-      }
-
-      res.status(502).json({
-        code: "TTS_ERROR",
-        error: "تعذّر توليد الصوت باللهجة المصرية حالياً. يرجى المحاولة مرة أخرى.",
-      });
-    }
+  // POST /api/tts — Natural Egyptian Arabic Neural TTS via @andresaya/edge-tts (+ Google Translate proxy fallback)
+  app.all("/api/tts", (req, res) => {
+    void ttsHandler(req, res);
   });
 
   // POST /api/transcribe — fallback speech-to-text for browsers without native Web Speech API
