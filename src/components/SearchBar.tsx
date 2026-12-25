@@ -16,6 +16,8 @@ interface SearchBarProps {
   onStopVoice: () => void;
   onClearVoiceError: () => void;
   quickSuggestions: string[];
+  placeholder?: string;
+  inputId?: string;
 }
 
 export function SearchBar({
@@ -31,6 +33,8 @@ export function SearchBar({
   onStopVoice,
   onClearVoiceError,
   quickSuggestions,
+  placeholder,
+  inputId,
 }: SearchBarProps) {
   const isListening = voiceState === "listening";
   const isSearching = voiceState === "searching";
@@ -46,6 +50,7 @@ export function SearchBar({
             aria-hidden="true"
           />
           <input
+            id={inputId}
             type="search"
             value={query}
             onChange={(e) => {
@@ -55,9 +60,10 @@ export function SearchBar({
             placeholder={
               isListening
                 ? "تحدث الآن..."
-                : "ابحث عن مسألة فقهية... مثل: البنوك، المصافحة، الشراب"
+                : (placeholder ??
+                  "ابحث عن مسألة فقهية... مثل: البنوك، المصافحة، الشراب")
             }
-            aria-label="ابحث عن مسألة فقهية"
+            aria-label={placeholder ?? "ابحث عن مسألة فقهية"}
             className="min-h-[52px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] ps-11 pe-10 text-[16px] leading-normal text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/75 transition-colors focus:border-[var(--accent-primary)] focus:outline-none sm:min-h-[54px] sm:ps-12 sm:pe-11"
           />
           {query && (

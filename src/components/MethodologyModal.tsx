@@ -10,10 +10,13 @@ import { toArabicNumber } from "../utils/issueThemes.ts";
 export const METHODOLOGY_STATEMENT =
   "اختلاف آراء الفقهاء رحمة، ولكل رأي دليله وبرهانه. هذا التطبيق للعرض العلمي المبسط ولا يُلزم أحداً برأي بعينه، وعلى المؤمن عند الحيرة أن يستفتي قلبه ويعمل بأي رأي منها ما لم يلزم قانون الدولة أو جهة الفتوى الرسمية بخلافه، وليس معنى اتباع المذاهب الأربعة اختيار الأيسر منها على سبيل التشهي.";
 
+export type MethodologyFocusSection = "methodology" | "bidah-rule";
+
 interface MethodologyModalProps {
   isOpen: boolean;
   sourceLabel: string;
   issues: FiqhIssue[];
+  initialFocusSection?: MethodologyFocusSection;
   onGoHome: () => void;
   onClose: () => void;
   onRevisitSplash: () => void;
@@ -23,12 +26,14 @@ export function MethodologyModal({
   isOpen,
   sourceLabel,
   issues,
+  initialFocusSection = "methodology",
   onGoHome,
   onClose,
   onRevisitSplash,
 }: MethodologyModalProps) {
   const [copiedAll, setCopiedAll] = useState<boolean>(false);
   const timerRef = useRef<number | null>(null);
+  const bidahRuleRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     return () => {
@@ -37,6 +42,19 @@ export function MethodologyModal({
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (!isOpen || initialFocusSection !== "bidah-rule") return;
+    const scrollId = window.setTimeout(() => {
+      bidahRuleRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 60);
+    return () => {
+      window.clearTimeout(scrollId);
+    };
+  }, [isOpen, initialFocusSection]);
 
   const handleCopyAllAudioScripts = useCallback(async () => {
     const manifest = formatAllIssuesAudioExport(issues);
@@ -120,6 +138,52 @@ export function MethodologyModal({
             الشافعي، الحنبلي) بإيجاز وأمانة علمية مع الدليل الأساسي لكل رأي،
             لتقريب الفهم وتخفيف حدة الخلاف.
           </p>
+
+          {/* Dedicated Criterion: Good Sunnah vs Blameworthy Innovation */}
+          <section
+            ref={bidahRuleRef}
+            id="bidah-rule-section"
+            aria-labelledby="bidah-rule-heading"
+            className={`rounded-xl border p-4 sm:p-5 transition-colors ${
+              initialFocusSection === "bidah-rule"
+                ? "border-[var(--accent-gold)] bg-[#0C263B] shadow-[0_0_0_1px_rgba(212,175,55,0.35)]"
+                : "border-[var(--accent-gold)]/45 bg-[var(--bg-surface-alt)]"
+            }`}
+          >
+            <h3
+              id="bidah-rule-heading"
+              className="text-sm font-bold text-[var(--accent-gold-text)] sm:text-base"
+            >
+              🛡️ ضابط التفرقة بين السنة الحسنة والبدعة المذمومة
+            </h3>
+            <div className="mt-2.5 space-y-2 text-xs leading-relaxed text-[var(--text-body)] sm:text-sm">
+              <p>
+                <strong className="text-[var(--accent-gold-text)]">
+                  • السنة الحسنة:
+                </strong>{" "}
+                ما كان له أصل عام في الشرع، أو إحياءٌ لسنة نبوية مهجورة، أو
+                وسيلة تنظيمية محققة لمصلحة مشروعة دون استحداث طقس تعبدي جديد
+                (كجمع المصحف وبناء المدارس وتنظيم الصدقات)، استناداً لحديث: «من
+                سنّ في الإسلام سنة حسنة فله أجرها».
+              </p>
+              <p>
+                <strong className="text-[var(--accent-gold-text)]">
+                  • البدعة المذمومة:
+                </strong>{" "}
+                ما أُحدث في الدين والعبادات على غير مثال سابق بلا دليل شرعي، أو
+                تقييد عبادة مطلقة بزمان أو مكان أو هيئة أو عددٍ ملتزمٍ يضاهي
+                التشريع، استناداً لحديث: «من أحدث في أمرنا هذا ما ليس منه فهو
+                ردّ».
+              </p>
+              <p className="text-[var(--text-muted)]">
+                وتتفق المذاهب الأربعة على ذمّ البدعة المخالفة للشرع؛ وإنما يقع
+                التنوع الاصطلاحي بين من قسّم المحدثات إلى حسنة ومذمومة (كالشافعي
+                والنووي والعز بن عبد السلام) ومن قصر اسم البدعة على المذموم
+                وأدرج ما له أصل تحت المصالح المرسلة والوسائل (كالشاطبي والمالكية
+                والحنابلة).
+              </p>
+            </div>
+          </section>
 
           {/* Dedicated Dedication Section */}
           <section

@@ -1,10 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, BookOpen, Moon, Pause, Sun, Volume2 } from "lucide-react";
+import {
+  ArrowLeft,
+  BookOpen,
+  Moon,
+  Pause,
+  Shield,
+  Sun,
+  Volume2,
+} from "lucide-react";
 import type { ReadingTheme } from "../hooks/useReadingPreferences.ts";
 import {
   registerExternalAudioStopper,
   stopSharedAudioElement,
 } from "../utils/audioManager.ts";
+import { toArabicNumber } from "../utils/issueThemes.ts";
 import { AppLogo } from "./AppLogo.tsx";
 
 const SPLASH_VERSE_AUDIO_URL =
@@ -16,14 +25,18 @@ let lastAutoPlayTimestamp = 0;
 
 interface SplashScreenProps {
   readingTheme: ReadingTheme;
+  bidahCount: number;
   onOpenReadingSettings: () => void;
   onEnter: () => void;
+  onEnterBidah: () => void;
 }
 
 export function SplashScreen({
   readingTheme,
+  bidahCount,
   onOpenReadingSettings,
   onEnter,
+  onEnterBidah,
 }: SplashScreenProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const playTokenRef = useRef<number>(0);
@@ -217,6 +230,11 @@ export function SplashScreen({
     onEnter();
   }, [stopRecitation, onEnter]);
 
+  const handleEnterBidah = useCallback(() => {
+    stopRecitation();
+    onEnterBidah();
+  }, [stopRecitation, onEnterBidah]);
+
   return (
     <main className="safe-top safe-bottom relative flex min-h-[100dvh] w-full flex-col items-center justify-between overflow-x-hidden bg-[var(--bg-header)] px-5 py-6 text-[var(--text-primary)] sm:px-6 sm:py-10">
       {/* Single declarative <audio> element via useRef (no loop, no duplicate Audio instances) */}
@@ -371,8 +389,8 @@ export function SplashScreen({
           اختلاف الفقهاء سعة ورحمة.
         </p>
 
-        {/* Primary Enter CTA */}
-        <div className="mt-5 flex justify-center sm:mt-7">
+        {/* Primary Enter CTA + Prominent Dedicated Bid'ah Section Entry */}
+        <div className="mt-5 flex flex-col items-center justify-center gap-3 sm:mt-7 sm:flex-row">
           <button
             type="button"
             onClick={handleEnter}
@@ -380,6 +398,23 @@ export function SplashScreen({
           >
             <span>ابدأ</span>
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleEnterBidah}
+            className="inline-flex min-h-[48px] w-full max-w-xs cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-[#D4AF37]/80 bg-gradient-to-l from-[#0B2D38] via-[#0B2239] to-[#0D303A] px-5 py-2.5 text-sm font-bold text-[#E5C158] shadow-[0_4px_16px_rgba(0,0,0,0.3)] transition-all hover:border-[#E5C158] hover:brightness-110 whitespace-nowrap sm:w-auto"
+          >
+            <Shield
+              className="h-4 w-4 shrink-0 text-[#D4AF37]"
+              aria-hidden="true"
+            />
+            <span>البدع في عصرنا اليوم</span>
+            {bidahCount > 0 && (
+              <span className="rounded-md border border-[#D4AF37]/45 bg-[#081B2E]/75 px-2 py-0.5 text-[11px] font-bold text-[#E5C158] tabular-nums">
+                {toArabicNumber(bidahCount)}
+              </span>
+            )}
           </button>
         </div>
 
