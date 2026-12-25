@@ -7,6 +7,8 @@ export type ActiveFilter = FiqhCategory | "الكل" | "المفضلة";
 
 const PREFERRED_CATEGORY_ORDER: FiqhCategory[] = [
   "عقيدة وآداب",
+  "البدع في عصرنا اليوم",
+  "قضايا طبية معاصرة",
   "معاملات مالية",
   "آداب وأخلاق",
   "أسرة ومرأة",

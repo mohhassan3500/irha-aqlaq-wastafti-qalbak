@@ -255,6 +255,11 @@ const CATEGORY_META: Record<
     ornament: "khatam",
     iconName: "bookOpen",
   },
+  "قضايا طبية معاصرة": {
+    paletteKey: "teal",
+    ornament: "diamond",
+    iconName: "bookHeart",
+  },
   "معاملات مالية": {
     paletteKey: "emerald",
     ornament: "khatam",

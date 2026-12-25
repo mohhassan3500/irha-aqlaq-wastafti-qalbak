@@ -1,6 +1,7 @@
 import type { FiqhIssue } from "../types/fiqh.ts";
 import { BIDAH_FIQH_ISSUES } from "./bidahIssues.ts";
 import { CONTEMPORARY_FIQH_ISSUES } from "./contemporaryIssues.ts";
+import { MEDICAL_FIQH_ISSUES } from "./medicalIssues.ts";
 
 /**
  * Optional external API URL for loading fiqh issues dynamically in the future.
@@ -865,5 +866,6 @@ const CLASSICAL_FIQH_ISSUES: FiqhIssue[] = [
 export const FIQH_ISSUES: FiqhIssue[] = [
   ...CONTEMPORARY_FIQH_ISSUES,
   ...BIDAH_FIQH_ISSUES,
+  ...MEDICAL_FIQH_ISSUES,
   ...CLASSICAL_FIQH_ISSUES,
 ];

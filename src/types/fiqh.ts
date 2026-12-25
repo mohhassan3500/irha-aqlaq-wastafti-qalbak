@@ -3,6 +3,7 @@ export type MadhabKey = 'hanafi' | 'maliki' | 'shafii' | 'hanbali';
 export type FiqhCategory =
   | 'عقيدة وآداب'
   | 'البدع في عصرنا اليوم'
+  | 'قضايا طبية معاصرة'
   | 'معاملات مالية'
   | 'آداب وأخلاق'
   | 'أسرة ومرأة'
