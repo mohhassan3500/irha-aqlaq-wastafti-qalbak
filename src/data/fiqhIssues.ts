@@ -1,6 +1,7 @@
 import type { FiqhIssue } from "../types/fiqh.ts";
 import { BIDAH_FIQH_ISSUES } from "./bidahIssues.ts";
 import { CONTEMPORARY_FIQH_ISSUES } from "./contemporaryIssues.ts";
+import { FAMILY_SOCIETY_FIQH_ISSUES } from "./familySocietyIssues.ts";
 import { FINANCE_TECH_FIQH_ISSUES } from "./financeTechIssues.ts";
 import { MEDICAL_FIQH_ISSUES } from "./medicalIssues.ts";
 
@@ -869,5 +870,6 @@ export const FIQH_ISSUES: FiqhIssue[] = [
   ...BIDAH_FIQH_ISSUES,
   ...MEDICAL_FIQH_ISSUES,
   ...FINANCE_TECH_FIQH_ISSUES,
+  ...FAMILY_SOCIETY_FIQH_ISSUES,
   ...CLASSICAL_FIQH_ISSUES,
 ];
