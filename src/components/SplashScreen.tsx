@@ -13,6 +13,7 @@ import {
   registerExternalAudioStopper,
   stopSharedAudioElement,
 } from "../utils/audioManager.ts";
+import { APP_VERSION_LABEL } from "../config/version.ts";
 import { toArabicNumber } from "../utils/issueThemes.ts";
 import { AppLogo } from "./AppLogo.tsx";
 
@@ -537,6 +538,9 @@ export function SplashScreen({
             {" "}
             ❖
           </span>
+        </p>
+        <p className="mt-1 text-[11px] font-medium tracking-wide text-[#E5C158]/75">
+          {APP_VERSION_LABEL}
         </p>
       </footer>
     </main>

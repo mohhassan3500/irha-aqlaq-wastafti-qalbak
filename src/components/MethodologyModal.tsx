@@ -1,11 +1,25 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, FileAudio, Home, X } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { Check, FileAudio, Home, RefreshCw, X } from "lucide-react";
+import { APP_LAST_UPDATED, APP_VERSION } from "../config/version.ts";
 import type { FiqhIssue } from "../types/fiqh.ts";
 import {
   copyTextToClipboard,
   formatAllIssuesAudioExport,
 } from "../utils/audioExport.ts";
 import { toArabicNumber } from "../utils/issueThemes.ts";
+import {
+  applyAppUpdate,
+  checkForAppUpdate,
+  forceRefreshApp,
+  getPwaUpdateSnapshot,
+  subscribePwaUpdate,
+} from "../utils/pwaUpdate.ts";
 
 export const METHODOLOGY_STATEMENT =
   "اختلاف آراء الفقهاء رحمة، ولكل رأي دليله وبرهانه. هذا التطبيق للعرض العلمي المبسط ولا يُلزم أحداً برأي بعينه، وعلى المؤمن عند الحيرة أن يستفتي قلبه ويعمل بأي رأي منها ما لم يلزم قانون الدولة أو جهة الفتوى الرسمية بخلافه، وليس معنى اتباع المذاهب الأربعة اختيار الأيسر منها على سبيل التشهي.";
@@ -32,8 +46,14 @@ export function MethodologyModal({
   onRevisitSplash,
 }: MethodologyModalProps) {
   const [copiedAll, setCopiedAll] = useState<boolean>(false);
+  const [updateFeedback, setUpdateFeedback] = useState<string | null>(null);
+  const [showForceReload, setShowForceReload] = useState<boolean>(false);
   const timerRef = useRef<number | null>(null);
   const bidahRuleRef = useRef<HTMLElement | null>(null);
+  const pwaUpdate = useSyncExternalStore(
+    subscribePwaUpdate,
+    getPwaUpdateSnapshot
+  );
 
   useEffect(() => {
     return () => {
@@ -69,6 +89,26 @@ export function MethodologyModal({
       }, 2800);
     }
   }, [issues]);
+
+  const handleCheckUpdate = useCallback(async () => {
+    setShowForceReload(false);
+    if (pwaUpdate.hasPendingUpdate) {
+      setUpdateFeedback("جارٍ تطبيق التحديث الجديد...");
+      await applyAppUpdate();
+      return;
+    }
+
+    setUpdateFeedback("جارٍ التحقق من وجود تحديثات...");
+    const outcome = await checkForAppUpdate();
+    if (outcome === "reloading") {
+      setUpdateFeedback("تم العثور على تحديث، جارٍ إعادة التشغيل...");
+    } else if (outcome === "offline") {
+      setUpdateFeedback("لا يوجد اتصال بالإنترنت حالياً للتحقق من التحديثات.");
+    } else {
+      setUpdateFeedback("أنت تستخدم أحدث إصدار من التطبيق.");
+      setShowForceReload(true);
+    }
+  }, [pwaUpdate.hasPendingUpdate]);
 
   if (!isOpen) return null;
 
@@ -259,6 +299,84 @@ export function MethodologyModal({
               مصدر البيانات: {sourceLabel}
             </p>
           )}
+
+          {/* Version Information & PWA Update Control */}
+          <section
+            aria-labelledby="app-version-heading"
+            className="rounded-xl border border-[var(--accent-gold)]/40 bg-[var(--bg-surface-alt)] px-4 py-3.5"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3
+                  id="app-version-heading"
+                  className="text-xs font-bold text-[var(--accent-gold-text)]"
+                >
+                  ❖ معلومات الإصدار
+                </h3>
+                <p className="mt-1 text-xs font-medium text-[var(--text-body)]">
+                  الإصدار الحالي:{" "}
+                  <span
+                    dir="ltr"
+                    className="font-bold text-[var(--accent-gold-text)] tabular-nums"
+                  >
+                    {APP_VERSION}
+                  </span>
+                  <span
+                    className="mx-1.5 text-[var(--accent-gold)]/70"
+                    aria-hidden="true"
+                  >
+                    •
+                  </span>
+                  <span className="text-[var(--text-muted)]">
+                    آخر تحديث: {APP_LAST_UPDATED}
+                  </span>
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={pwaUpdate.isChecking}
+                  onClick={() => void handleCheckUpdate()}
+                  className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors disabled:opacity-60 ${
+                    pwaUpdate.hasPendingUpdate
+                      ? "border-[#D4AF37] bg-[#D4AF37] text-[#081B2E] hover:bg-[#E5C158]"
+                      : "border-[var(--accent-gold)]/60 bg-[var(--bg-surface)] text-[var(--accent-gold-text)] hover:border-[var(--accent-gold)] hover:bg-[var(--bg-surface-soft)]"
+                  }`}
+                >
+                  <RefreshCw
+                    className={`h-3.5 w-3.5 shrink-0 ${pwaUpdate.isChecking ? "animate-spin" : ""}`}
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {pwaUpdate.hasPendingUpdate
+                      ? "تحديث التطبيق الآن"
+                      : "تحديث التطبيق"}
+                  </span>
+                </button>
+
+                {showForceReload && !pwaUpdate.isChecking && (
+                  <button
+                    type="button"
+                    onClick={() => void forceRefreshApp()}
+                    className="inline-flex min-h-[38px] cursor-pointer items-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold-text)]"
+                  >
+                    تحديث فوري
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {updateFeedback && (
+              <p
+                role="status"
+                aria-live="polite"
+                className="mt-2 text-xs text-[var(--accent-gold-text)]/85"
+              >
+                {updateFeedback}
+              </p>
+            )}
+          </section>
         </div>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4">

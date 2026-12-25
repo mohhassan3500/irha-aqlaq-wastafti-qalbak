@@ -1,5 +1,20 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, BookOpen, Home, Scale, Search, Shield } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import {
+  ArrowLeft,
+  BookOpen,
+  Home,
+  RefreshCw,
+  Scale,
+  Search,
+  Shield,
+} from "lucide-react";
 import { AppLogo } from "./components/AppLogo.tsx";
 import { CategoryFilter } from "./components/CategoryFilter.tsx";
 import { IndexModal } from "./components/IndexModal.tsx";
@@ -23,8 +38,14 @@ import { useAudioPlayer } from "./hooks/useAudioPlayer.ts";
 import { useFavorites } from "./hooks/useFavorites.ts";
 import { useFiqhData } from "./hooks/useFiqhData.ts";
 import { useReadingPreferences } from "./hooks/useReadingPreferences.ts";
+import { APP_VERSION_LABEL } from "./config/version.ts";
 import { useVoiceInput } from "./hooks/useVoiceInput.ts";
 import { toArabicNumber } from "./utils/issueThemes.ts";
+import {
+  applyAppUpdate,
+  getPwaUpdateSnapshot,
+  subscribePwaUpdate,
+} from "./utils/pwaUpdate.ts";
 
 const QUICK_SUGGESTIONS = [
   "عوائد البنوك",
@@ -61,6 +82,10 @@ export default function App() {
     useState<boolean>(false);
   const [isIndexOpen, setIsIndexOpen] = useState<boolean>(false);
   const [showFloatingHome, setShowFloatingHome] = useState<boolean>(false);
+  const pwaUpdate = useSyncExternalStore(
+    subscribePwaUpdate,
+    getPwaUpdateSnapshot
+  );
   const highlightTimerRef = useRef<number | null>(null);
   const scrollTimerRef = useRef<number | null>(null);
 
@@ -654,8 +679,8 @@ export default function App() {
             </section>
           </main>
 
-          {/* Quiet Editorial Footer with bottom clearance for fixed signature bar */}
-          <footer className="border-t border-[var(--border-strong)] bg-[var(--bg-footer)] pb-20 sm:pb-20">
+          {/* Quiet Editorial Footer with bottom clearance for fixed signature + version bar */}
+          <footer className="border-t border-[var(--border-strong)] bg-[var(--bg-footer)] pb-24 sm:pb-24">
             <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
               <div className="flex flex-col items-center justify-between gap-3 text-center text-xs text-[var(--text-muted)] sm:flex-row sm:text-start">
                 <p>
@@ -720,7 +745,7 @@ export default function App() {
                 onClick={handleGoHome}
                 aria-label="العودة للرئيسية"
                 style={{
-                  bottom: "calc(3.4rem + env(safe-area-inset-bottom, 0px))",
+                  bottom: "calc(4.6rem + env(safe-area-inset-bottom, 0px))",
                 }}
                 className="fixed end-4 z-20 inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border border-[var(--accent-gold)]/70 bg-[var(--bg-header)]/95 px-3.5 py-2 text-xs font-bold text-[var(--accent-gold-text)] shadow-[0_6px_22px_rgba(0,0,0,0.45)] backdrop-blur-sm transition-colors hover:border-[var(--accent-gold)] hover:bg-[var(--bg-surface-alt)] sm:end-6 sm:text-sm"
               >
@@ -732,12 +757,24 @@ export default function App() {
               </button>
             )}
 
-          {/* Always-Visible Calm Golden Signature Bar at bottom of Viewport (iOS safe-area aware) */}
+          {/* Always-Visible Calm Golden Signature & Version Bar at bottom of Viewport (iOS safe-area aware) */}
           <div
             role="contentinfo"
             aria-label="إهداء وتوقيع التطبيق"
             className="safe-bottom fixed inset-x-0 bottom-0 z-20 border-t border-[var(--accent-gold)]/35 bg-[#081B2E]/92 backdrop-blur-md"
           >
+            {pwaUpdate.hasPendingUpdate && (
+              <div className="border-b border-[#D4AF37]/30 bg-[#0C263B]/95 px-3 py-1.5 text-center">
+                <button
+                  type="button"
+                  onClick={() => void applyAppUpdate()}
+                  className="inline-flex min-h-[32px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#D4AF37]/75 bg-[#D4AF37]/15 px-3 py-1 text-xs font-bold text-[#E5C158] transition-colors hover:bg-[#D4AF37] hover:text-[#081B2E]"
+                >
+                  <RefreshCw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>يتوفر تحديث جديد — تحديث التطبيق</span>
+                </button>
+              </div>
+            )}
             <div className="mx-auto max-w-6xl px-3 py-2 text-center sm:px-6 sm:py-2.5">
               <p className="font-amiri text-[12px] font-bold leading-snug tracking-wide text-[#E5C158] sm:text-[13px]">
                 <span className="text-[#D4AF37]" aria-hidden="true">
@@ -752,6 +789,9 @@ export default function App() {
                   {" "}
                   ❖
                 </span>
+              </p>
+              <p className="mt-0.5 text-[11px] font-medium tracking-wide text-[#E5C158]/75">
+                {APP_VERSION_LABEL}
               </p>
             </div>
           </div>
